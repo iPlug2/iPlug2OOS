@@ -1,6 +1,6 @@
 # AGENTS.md
 
-## iPlug2OOS "Out of Source"
+## iPlug2Templates
 
 This repo keeps plugin projects separate from the iPlug2 framework. Structure:
 

@@ -1,9 +1,9 @@
 ---
 name: new-plugin
-description: Create a new iPlug2 plugin project by duplicating PluginTemplateIGraphics in the iPlug2OOS repository
+description: Create a new iPlug2 plugin project by duplicating PluginTemplateIGraphics in the iPlug2Templates repository
 ---
 
-# Create New Plugin (iPlug2OOS)
+# Create New Plugin (iPlug2Templates)
 
 Use this skill when the user wants to create a new plugin project in this out-of-source repository.
 
