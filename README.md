@@ -23,6 +23,16 @@ All projects build with CMake only, using the presets in `CMakePresets.json` (se
 
 https://github.com/iPlug2/iPlug2/wiki/Out-of-source-builds
 
+The iPlug2 submodule lives at `modules/iPlug2`. If you cloned the repo before it moved there from `iPlug2/`, run this after pulling:
+
+```bash
+git submodule sync && git submodule update --init
+```
+
+`git submodule sync` copies the new path and URL from `.gitmodules` into your local git config, and `git submodule update --init` then checks the submodule out at `modules/iPlug2`. You can then delete the old top-level `iPlug2/` folder.
+
+`.claude/skills` is a symlink to `.agents/skills`. On Windows, enable symlinks (Developer Mode, then `git config core.symlinks true`) before cloning, or Claude Code won't find the project skills.
+
 ## Containerized development
 
 Containerized development is documented [here](https://docs.google.com/document/d/e/2PACX-1vT6lYZ3vtYKWAty2g6DL994IO0_pfyGctDdKfPxF6MZwOgFWENfLuVtBW9J0-KzLsfPSKKN055UnAmj/pub)

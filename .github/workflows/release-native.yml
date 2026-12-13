@@ -51,6 +51,12 @@ jobs:
       with:
         submodules: recursive
 
+    # The windows-2022 image no longer has unzip in Git Bash, which pandoc/actions/setup needs.
+    - name: Install unzip
+      if: runner.os == 'Windows'
+      shell: bash
+      run: command -v unzip || choco install unzip -y --no-progress
+
     - name: Install pandoc
       uses: pandoc/actions/setup@v1
 

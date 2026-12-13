@@ -32,6 +32,12 @@ jobs:
       with:
         submodules: recursive
 
+    # The windows-2022 image no longer has unzip in Git Bash, which pandoc/actions/setup needs.
+    - name: Install unzip
+      if: runner.os == 'Windows'
+      shell: bash
+      run: command -v unzip || choco install unzip -y --no-progress
+
     - name: Get VST3 SDK
       shell: bash
       run: |
