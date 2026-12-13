@@ -37,7 +37,7 @@ scriptpath = os.path.dirname(os.path.realpath(__file__))
 
 sys.path.insert(0, scriptpath + '/modules/iPlug2/Scripts/')
 
-from parse_config import parse_config, parse_xcconfig, set_uniqueid
+from parse_config import parse_config, set_uniqueid
 
 VERSION = "1.0"
 
@@ -49,10 +49,11 @@ FILTERED_FILE_NAMES = [".DS_Store", "duplicate.py"]
 # The rewrite is a plain substring replace, so no template name may contain another: that is
 # why the IGraphics templates carry an IGraphics suffix rather than being the bare name.
 ROOT_FILTERED_FILE_NAMES = FILTERED_FILE_NAMES + ["AGENTS.md", "CLAUDE.md", "README.md"]
-# the iPlug2 root as spelled in a template's CMakeLists.txt, relative to the project dir
+# where iPlug2 lives, and how a template's CMakeLists.txt spells it, relative to the project dir
+IPLUG2_FOLDER = os.path.join(scriptpath, "modules", "iPlug2")
 CMAKE_IPLUG2_DIR = "${CMAKE_CURRENT_SOURCE_DIR}/../modules/iPlug2"
 # files that we don't want to duplicate
-DONT_COPY = (".vs", "*.exe", "*.dmg", "*.pkg", "*.mpkg", "*.svn", "*.ncb", "*.suo", "*sdf", "ipch", "*.layout", "*.depend", ".DS_Store", "xcuserdata", "*.aps")
+DONT_COPY = (".vs", "*.exe", "*.dmg", "*.pkg", "*.mpkg", "*.svn", "*.ncb", "*.suo", "*sdf", "ipch", "*.layout", "*.depend", ".DS_Store", "xcuserdata", "*.aps", "build", "build-*")
 
 SUBFOLDERS_TO_SEARCH = [
 "projects",
@@ -144,7 +145,7 @@ def fixreaperproject(filename, projectname, guid):
 
   return found
 
-def dirwalk(dir, searchproject, replaceproject, searchman, replaceman, oldroot= "", newroot="", filterednames=FILTERED_FILE_NAMES):
+def dirwalk(dir, searchproject, replaceproject, searchman, replaceman, filterednames=FILTERED_FILE_NAMES):
   for f in os.listdir(dir):
     fullpath = os.path.join(dir, f)
 
@@ -154,21 +155,21 @@ def dirwalk(dir, searchproject, replaceproject, searchman, replaceman, oldroot= 
         fullpath = os.path.join(dir, replaceproject + "-macOS.xcodeproj")
 
         print("recursing in macOS xcode project directory: ")
-        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, oldroot, newroot, filterednames):
+        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, filterednames):
           yield x
       elif checkdirname(f, searchproject + "-iOS.xcodeproj"):
         os.rename(fullpath, os.path.join(dir, replaceproject + "-iOS.xcodeproj"))
         fullpath = os.path.join(dir, replaceproject + "-iOS.xcodeproj")
 
         print("recursing in iOS xcode project directory: ")
-        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, oldroot, newroot, filterednames):
+        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, filterednames):
           yield x
       elif checkdirname(f, searchproject + ".xcworkspace"):
         os.rename(fullpath, os.path.join(dir, replaceproject + ".xcworkspace"))
         fullpath = os.path.join(dir, replaceproject + ".xcworkspace")
 
         print("recursing in main xcode workspace directory: ")
-        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, oldroot, newroot, filterednames):
+        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, filterednames):
           yield x
       elif checkdirname(f, searchproject + "-iOS.appiconset"):
         os.rename(fullpath, os.path.join(dir, replaceproject + "-iOS.appiconset"))
@@ -180,11 +181,11 @@ def dirwalk(dir, searchproject, replaceproject, searchman, replaceman, oldroot= 
         fullpath = os.path.join(dir, replaceproject + "-macOS.appiconset")
 
         print("recursing in -macOS.appiconset directory: ")
-        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, oldroot, newroot, filterednames):
+        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, filterednames):
           yield x
       elif (f in SUBFOLDERS_TO_SEARCH):
         print('recursing in ' + f + ' directory: ')
-        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, oldroot, newroot, filterednames):
+        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, filterednames):
           yield x
 
     if os.path.isfile(fullpath):
@@ -202,11 +203,6 @@ def dirwalk(dir, searchproject, replaceproject, searchman, replaceman, oldroot= 
 
         print("Replacing manufacturer name strings in file " + filename)
         replacestrs(fullpath, searchman, replaceman)
-
-        if (oldroot and newroot):
-          print ("Replacing iPlug2 root folder in file  " + filename)
-          replacestrs(fullpath, oldroot, newroot)
-          replacestrs(fullpath, oldroot.replace('/', '\\'), newroot.replace('/', '\\'))
 
       else:
         print("NOT replacing name strings in file " + filename)
@@ -256,22 +252,9 @@ def prompt_yes_no(question, default=False):
 
   return answer[0].lower() == "y"
 
-def find_iplug2_root(inputprojectname):
-  """Where iPlug2 lives, as an absolute path. Prefer the template's own xcconfig, since a
-  template may point somewhere other than the submodule, and fall back to the submodule for
-  CMake-only templates, which have no config/ directory."""
-  xcconfigpath = os.path.join(scriptpath, inputprojectname, "config", inputprojectname + "-mac.xcconfig")
-
-  if os.path.isfile(xcconfigpath):
-    oldroot = parse_xcconfig(xcconfigpath)["IPLUG2_ROOT"]
-    return oldroot, os.path.abspath(os.path.join(scriptpath, inputprojectname, "config", oldroot))
-
-  return "", os.path.join(scriptpath, "modules", "iPlug2")
-
 def fix_cmake_iplug2_dir(outputpath, iplug2folder):
   """Point the duplicated CMakeLists.txt at iPlug2. Its default is ../modules/iPlug2, which is
-  only true for a project sitting in this repo, so an out-of-source duplicate needs rewriting.
-  The xcconfig equivalent is handled by the oldroot/newroot pass in dirwalk()."""
+  only true for a project sitting in this repo, so an out-of-source duplicate needs rewriting."""
   cmakelists = os.path.join(outputpath, "CMakeLists.txt")
 
   if not os.path.isfile(cmakelists):
@@ -386,27 +369,19 @@ def main():
     else:
       rewriteroot = False
 
-  oldroot, iplug2folder = find_iplug2_root(inputprojectname)
-  newroot = ""
-
-  # the xcconfig spells the iPlug2 root relative to the project's config/ dir, so it only needs
-  # rewriting when the project moves out of this repo
-  if outofsource and oldroot:
-    newroot = os.path.relpath(iplug2folder, os.path.join(outputpath, "config"))
-
   print("copying " + inputprojectname + " folder to " + outputpath)
   copytree(os.path.join(scriptpath, inputprojectname), outputpath, ignore=ignore_patterns(*DONT_COPY))
 
   #replace manufacturer name strings
-  for dir in dirwalk(outputpath, inputprojectname, outputprojectname, "AcmeInc", manufacturer, oldroot, newroot):
+  for dir in dirwalk(outputpath, inputprojectname, outputprojectname, "AcmeInc", manufacturer):
     pass
 
   if outofsource:
-    fix_cmake_iplug2_dir(outputpath, iplug2folder)
+    fix_cmake_iplug2_dir(outputpath, IPLUG2_FOLDER)
 
   if rewriteroot:
     #replace project name in root, but not in the docs describing the templates
-    for dir in dirwalk(scriptpath, inputprojectname, outputprojectname, "AcmeInc", manufacturer, "", "", ROOT_FILTERED_FILE_NAMES):
+    for dir in dirwalk(scriptpath, inputprojectname, outputprojectname, "AcmeInc", manufacturer, ROOT_FILTERED_FILE_NAMES):
       pass
 
     #replace project name in github

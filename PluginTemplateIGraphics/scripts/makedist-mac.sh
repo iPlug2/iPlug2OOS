@@ -1,6 +1,12 @@
-#! /bin/sh
+#! /bin/bash
 
-# optional: xcpretty https://github.com/xcpretty/xcpretty (pass 'pretty' arg to enable)
+# Builds a universal (arm64 + x86_64) Release with CMake and the Xcode generator, then strips,
+# optionally code-signs and notarizes, and packages it as a .pkg installer in a .dmg, or a zip.
+#
+# usage: makedist-mac.sh [full/demo] [installer/zip] [pretty]
+#
+# requires: cmake (3.25+), Xcode, python3; pandoc and typst for the installer docs and manual
+# optional: xcpretty https://github.com/xcpretty/xcpretty (pass 'pretty' to enable)
 
 BASEDIR=$(dirname $0)
 
@@ -22,7 +28,6 @@ fi
 #variables
 
 IPLUG2_ROOT=../modules/iPlug2
-XCCONFIG=$IPLUG2_ROOT/../../common-mac.xcconfig
 SCRIPTS=$IPLUG2_ROOT/Scripts
 
 # CODESIGN disabled by default. 
@@ -77,31 +82,23 @@ fi
 #   ARCHIVE_NAME=`python3 ${SCRIPTS}/get_archive_name.py ${PLUGIN_NAME} mac full`
 # fi
 
-VST2=`echo | grep VST2_PATH $XCCONFIG`
-VST2=$HOME${VST2//\VST2_PATH = \$(HOME)}/$PLUGIN_NAME.vst
+# CMake build tree and where the Xcode generator puts the Release products
+CMAKE_BUILD_DIR=build-mac/cmake
+PRODUCTS=$CMAKE_BUILD_DIR/out/Release
 
-VST3=`echo | grep VST3_PATH $XCCONFIG`
-VST3=$HOME${VST3//\VST3_PATH = \$(HOME)}/$PLUGIN_NAME.vst3
-
-CLAP=`echo | grep CLAP_PATH $XCCONFIG`
-CLAP=$HOME${CLAP//\CLAP_PATH = \$(HOME)}/$PLUGIN_NAME.clap
-
-AU=`echo | grep AU_PATH $XCCONFIG`
-AU=$HOME${AU//\AU_PATH = \$(HOME)}/$PLUGIN_NAME.component
-
-APP=`echo | grep APP_PATH $XCCONFIG`
-APP=$HOME${APP//\APP_PATH = \$(HOME)}/$PLUGIN_NAME.app
-
-# Dev build folder
-AAX=`echo | grep AAX_PATH $XCCONFIG`
-AAX=${AAX//\AAX_PATH = }/$PLUGIN_NAME.aaxplugin
+VST2=$PRODUCTS/$PLUGIN_NAME.vst
+VST3=$PRODUCTS/$PLUGIN_NAME.vst3
+CLAP=$PRODUCTS/$PLUGIN_NAME.clap
+AU=$PRODUCTS/$PLUGIN_NAME.component
+APP=$PRODUCTS/$PLUGIN_NAME.app
+AAX=$PRODUCTS/$PLUGIN_NAME.aaxplugin
 AAX_FINAL="/Library/Application Support/Avid/Audio/Plug-Ins/$PLUGIN_NAME.aaxplugin"
 
 PKG="build-mac/installer/$PLUGIN_NAME Installer.pkg"
 PKG_US="build-mac/installer/$PLUGIN_NAME Installer.unsigned.pkg"
 
-CERT_ID=`echo | grep CERTIFICATE_ID $XCCONFIG`
-CERT_ID=${CERT_ID//\CERTIFICATE_ID = }
+# The name on your "Developer ID Application/Installer" certificates, e.g. "Acme Inc (ABCDE12345)"
+CERT_ID=TODO
 DEV_ID_APP_STR="Developer ID Application: ${CERT_ID}"
 DEV_ID_INST_STR="Developer ID Installer: ${CERT_ID}"
 
@@ -119,51 +116,31 @@ else
 #   cp "resources/img/AboutBox_Registered.png" "resources/img/AboutBox.png"
 fi
 
-sleep 2
-
-echo "touching source to force recompile"
-echo ""
-touch *.cpp
-
 #---------------------------------------------------------------------------------------------------------
-#remove existing binaries
+# build with CMake. Change the targets to build other formats; the Xcode generator puts the
+# products in $PRODUCTS. Debug info is generated so that dSYMs can be archived below.
 
-echo "remove existing binaries"
-echo ""
+TARGETS="$PLUGIN_NAME-app $PLUGIN_NAME-vst3 $PLUGIN_NAME-clap $PLUGIN_NAME-au"
 
-if [ -d $APP ]; then
-  sudo rm -f -R -f $APP
+if [ $DEMO == 1 ]; then
+  DEMO_DEF=ON
+else
+  DEMO_DEF=OFF
 fi
 
-if [ -d $AU ]; then
- sudo rm -f -R $AU
+cmake -S . -B $CMAKE_BUILD_DIR -G Xcode \
+  -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+  -DCMAKE_XCODE_ATTRIBUTE_DEBUG_INFORMATION_FORMAT=dwarf-with-dsym \
+  -DCMAKE_XCODE_ATTRIBUTE_GCC_GENERATE_DEBUGGING_SYMBOLS=YES \
+  -DIPLUG_DEPLOY_PLUGINS=OFF \
+  -DDEMO_VERSION=$DEMO_DEF
+if [ "$?" -ne "0" ]; then
+  echo "ERROR: configure failed, aborting"
+  exit 1
 fi
-
-if [ -d $VST2 ]; then
-  sudo rm -f -R $VST2
-fi
-
-if [ -d $VST3 ]; then
-  sudo rm -f -R $VST3
-fi
-
-if [ -d $CLAP ]; then
-  sudo rm -f -R $CLAP
-fi
-
-if [ -d "${AAX}" ]; then
-  sudo rm -f -R "${AAX}"
-fi
-
-if [ -d "${AAX_FINAL}" ]; then
-  sudo rm -f -R "${AAX_FINAL}"
-fi
-
-#---------------------------------------------------------------------------------------------------------
-# build xcode project. Change target to build individual formats, or add to All target in the xcode project
 
 if [ "$USE_XCPRETTY" -eq "1" ]; then
-  xcodebuild -project ./projects/$PLUGIN_NAME-macOS.xcodeproj -xcconfig ./config/$PLUGIN_NAME-mac.xcconfig DEMO_VERSION=$DEMO -target "All" -configuration Release | tee build-mac.log | xcpretty
+  cmake --build $CMAKE_BUILD_DIR --config Release --target $TARGETS | tee build-mac.log | xcpretty
   BUILD_STATUS=${PIPESTATUS[0]}
   if [ "$BUILD_STATUS" -ne "0" ]; then
     echo "ERROR: build failed, aborting"
@@ -173,12 +150,29 @@ if [ "$USE_XCPRETTY" -eq "1" ]; then
   fi
   rm build-mac.log
 else
-  xcodebuild -project ./projects/$PLUGIN_NAME-macOS.xcodeproj -xcconfig ./config/$PLUGIN_NAME-mac.xcconfig DEMO_VERSION=$DEMO -target "All" -configuration Release
+  cmake --build $CMAKE_BUILD_DIR --config Release --target $TARGETS
   if [ "$?" -ne "0" ]; then
     echo "ERROR: build failed, aborting"
     exit 1
   fi
 fi
+
+#---------------------------------------------------------------------------------------------------------
+# dSYMs, before the binaries are stripped. Xcode normally writes them next to the products; make
+# any that are missing with dsymutil.
+
+mkdir -p build-mac/dSYMs
+
+for BUNDLE in "$APP" "$AU" "$VST2" "$VST3" "$CLAP" "$AAX"; do
+  if [ -d "$BUNDLE" ]; then
+    BUNDLE_NAME=$(basename "$BUNDLE")
+    if [ -d "$BUNDLE.dSYM" ]; then
+      cp -R "$BUNDLE.dSYM" build-mac/dSYMs/
+    else
+      dsymutil "$BUNDLE/Contents/MacOS/$PLUGIN_NAME" -o "build-mac/dSYMs/$BUNDLE_NAME.dSYM"
+    fi
+  fi
+done
 
 #---------------------------------------------------------------------------------------------------------
 # set bundle icons - http://www.hamsoftengineering.com/codeSharing/SetFileIcon/SetFileIcon.html
@@ -272,7 +266,7 @@ if [ $BUILD_INSTALLER == 1 ]; then
   echo "building installer"
   echo ""
 
-  ./scripts/makeinstaller-mac.sh $FULL_VERSION
+  PRODUCTS="$PRODUCTS" ./scripts/makeinstaller-mac.sh $FULL_VERSION
 
   if [ $CODESIGN == 1 ]; then
     echo "code-sign installer for Gatekeeper on macOS 10.8+"
@@ -314,9 +308,9 @@ if [ $BUILD_INSTALLER == 1 ]; then
     PWD=`pwd`
 
     if [ $DEMO == 1 ]; then
-      ./$SCRIPTS/notarise.sh "${PWD}/build-mac" "${PWD}/build-mac/${ARCHIVE_NAME}.dmg" $NOTARIZE_BUNDLE_ID $APP_SPECIFIC_ID $APP_SPECIFIC_PWD
-    else
       ./$SCRIPTS/notarise.sh "${PWD}/build-mac" "${PWD}/build-mac/${ARCHIVE_NAME}.dmg" $NOTARIZE_BUNDLE_ID_DEMO $APP_SPECIFIC_ID $APP_SPECIFIC_PWD
+    else
+      ./$SCRIPTS/notarise.sh "${PWD}/build-mac" "${PWD}/build-mac/${ARCHIVE_NAME}.dmg" $NOTARIZE_BUNDLE_ID $APP_SPECIFIC_ID $APP_SPECIFIC_PWD
     fi
 
     if [ "${PIPESTATUS[0]}" -ne "0" ]; then
@@ -355,8 +349,8 @@ else
     cp -R $CLAP build-mac/zip/$PLUGIN_NAME.clap
   fi
 
-  if [ -d "${AAX_FINAL}" ]; then
-    cp -R $AAX_FINAL build-mac/zip/$PLUGIN_NAME.aaxplugin
+  if [ -d "${AAX}" ]; then
+    cp -R "${AAX}" build-mac/zip/$PLUGIN_NAME.aaxplugin
   fi
 
   echo "zipping binaries..."
@@ -367,11 +361,9 @@ fi
 
 #---------------------------------------------------------------------------------------------------------
 # dSYMs
-sudo rm -R -f build-mac/Release/*-dSYMs.zip
-
 echo "packaging dSYMs"
 echo ""
-zip -r ./build-mac/$ARCHIVE_NAME-dSYMs.zip ./build-mac/Release/*.dSYM
+(cd build-mac/dSYMs && zip -r ../$ARCHIVE_NAME-dSYMs.zip .)
 
 #---------------------------------------------------------------------------------------------------------
 # auval

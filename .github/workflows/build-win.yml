@@ -32,37 +32,11 @@ jobs:
       with:
         submodules: recursive
 
-    - name: Cache Prebuilt Libs
-      id: cache-deps
-      uses: actions/cache@v3
-      with:
-        path: |
-          modules/iPlug2/Dependencies/Build
-        key: ${{runner.os}}-deps-${{hashFiles('modules/iPlug2/Dependencies/download-prebuilt-libs.sh')}}
-
-    - name: Get Prebuilt Libs
-      if: steps.cache-deps.outputs.cache-hit != 'true'
-      shell: bash
-      run: |
-        cd modules/iPlug2/Dependencies
-        ./download-prebuilt-libs.sh
-
     - name: Get VST3 SDK
       shell: bash
       run: |
         cd modules/iPlug2/Dependencies/IPlug
         ./download-vst3-sdk.sh
-
-    - name: Get VST2 SDK
-      shell: bash
-      env:
-        VST2_SDK: ${{secrets.VST2_SDK}}
-      run: |
-        set -eo pipefail
-        mkdir tmp
-        echo $VST2_SDK | base64 -d > tmp/tmp.zip
-        unzip tmp/tmp.zip -d tmp
-        mv tmp/VST2_SDK/* modules/iPlug2/Dependencies/IPlug/VST2_SDK
 
     - name: Cache CLAP SDK
       id: cache-clap
@@ -98,9 +72,6 @@ jobs:
         if (!(Test-Path "build-win\installer-docs\readme-win-demo.txt")) { throw "Missing generated readme-win-demo.txt" }
         if (!(Test-Path "build-win\manual\${{matrix.project}} manual.pdf")) { throw "Missing generated manual PDF" }
         if (!(Test-Path "manual\${{matrix.project}} manual.md")) { throw "Missing Markdown manual" }
-
-    - name: Add msbuild to PATH
-      uses: microsoft/setup-msbuild@v2
 
     - name: Build
       shell: pwsh

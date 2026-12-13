@@ -10,7 +10,7 @@ Use this skill when the user wants to run an iPlug2 iOS project in the iOS Simul
 ## Workflow
 
 1. **Identify the project:**
-   - If not specified, look for `.xcworkspace` files in the repo root
+   - The root `CMakeLists.txt` decides which project the presets build (`add_subdirectory`)
    - Ask user to choose if multiple projects exist
 
 2. **Check available simulators and get UDID:**
@@ -24,18 +24,15 @@ Use this skill when the user wants to run an iPlug2 iOS project in the iOS Simul
    xcrun simctl list devices available -j | jq -r '.devices[] | .[] | select(.name=="[DeviceName]") | .udid'
    ```
 
-3. **Build for Simulator:**
+3. **Build for Simulator** (from the repo root, with the CMake preset):
    ```bash
-   xcodebuild -workspace [Project]/[Project].xcworkspace \
-     -scheme "iOS-APP with AUv3" \
-     -configuration Debug \
-     -destination 'platform=iOS Simulator,name=[DeviceName]' \
-     build
+   cmake --preset ios-sim-xcode
+   cmake --build build/ios-sim-xcode --config Debug --target [Project]-app
    ```
 
 4. **Find the built app:**
    ```bash
-   find ~/Library/Developer/Xcode/DerivedData -name "[Project].app" -path "*Debug-iphonesimulator*" -type d 2>/dev/null | head -1
+   find build/ios-sim-xcode/out -name "[Project].app" -type d | head -1
    ```
 
 5. **Boot simulator and install (use UDID, not "booted"):**
@@ -58,7 +55,8 @@ Use this skill when the user wants to run an iPlug2 iOS project in the iOS Simul
 - **No code signing required** for Simulator builds
 - **Always use UDID** to target a specific simulator, not `booted`
 - Default device: iPhone 17 Pro (or latest available)
-- The AUv3 plugin is embedded in the app and will be available to host apps in the Simulator
+- The AUv3 plugin is only embedded in the app if the project's `FORMATS` include `AUV3`
+  (the template's `MINIMAL_PLUGINS APP WASM` do not)
 - Use `xcrun simctl list devices available` to see all device options
 - If `jq` is not installed, extract UDID manually from `xcrun simctl list devices available` output
 
@@ -70,13 +68,13 @@ For PluginTemplateIGraphics on iPhone 17 Pro:
 UDID=$(xcrun simctl list devices available -j | jq -r '.devices[] | .[] | select(.name=="iPhone 17 Pro") | .udid')
 
 # Build
-xcodebuild -workspace PluginTemplateIGraphics/PluginTemplateIGraphics.xcworkspace \
-  -scheme "iOS-APP with AUv3" -configuration Debug \
-  -destination "platform=iOS Simulator,id=$UDID" build
+cmake --preset ios-sim-xcode
+cmake --build build/ios-sim-xcode --config Debug --target PluginTemplateIGraphics-app
+APP=$(find build/ios-sim-xcode/out -name "PluginTemplateIGraphics.app" -type d | head -1)
 
 # Install and run using UDID
 open -a Simulator
 xcrun simctl boot $UDID 2>/dev/null || true
-xcrun simctl install $UDID ~/Library/Developer/Xcode/DerivedData/PluginTemplateIGraphics-*/Build/Products/Debug-iphonesimulator/PluginTemplateIGraphics.app
+xcrun simctl install $UDID "$APP"
 xcrun simctl launch $UDID com.AcmeInc.PluginTemplateIGraphics
 ```

@@ -1,6 +1,10 @@
 # PluginTemplateIGraphics readme
 
-iPlug2 template project
+iPlug2 template project with an IGraphics UI. It builds with CMake only; see the `build-cmake` skill, or `../README.md`.
+
+## Distribution builds
+
+`scripts/makedist-mac.sh`, `scripts/makedist-win.bat`, `scripts/makedist-linux.sh` and `scripts/makedist-wasm.sh` build a Release with CMake and package it (installer, zip or tarball) in `build-mac/out`, `build-win/out`, `build-linux/out` and `build-web-wasm`. Pass `demo` to build with `DEMO_VERSION=1`. Run `../bump_version.py` to update the version in `config.h`, the Info.plists and the Windows installer script.
 
 ## Distribution docs
 

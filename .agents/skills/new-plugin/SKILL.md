@@ -48,9 +48,9 @@ Use this skill when the user wants to create a new plugin project in this out-of
    otherwise those files are unchanged.
 
 6. **Next steps:**
-   - Open in Xcode: `open [PluginName]/[PluginName].xcworkspace` (IGraphics template only —
-     the CMake-only templates have no xcworkspace; configure with CMake instead)
-   - Build: Use the `build` skill, or `build-cmake` for the CMake-only templates
+   - Build: Use the `build-cmake` skill. For an IDE project, configure with the Xcode or
+     Visual Studio generator (e.g. `cmake --preset macos-xcode`, then open the generated
+     `.xcodeproj` in `build/macos-xcode/`)
    - Setup SDKs: Use the `setup-deps` skill if needed
 
 ## Example

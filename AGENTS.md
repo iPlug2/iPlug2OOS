@@ -22,8 +22,11 @@ To create a new plugin, duplicate @PluginTemplateIGraphics using the `new-plugin
 Substitute another template for `PluginTemplateIGraphics` to start from a WebView UI or a REAPER
 extension. Run `./duplicate.py` with no arguments to be prompted instead.
 
-Pass a fourth argument to create the project outside this repo; the iPlug2 paths in its
-`CMakeLists.txt` and xcconfigs are rewritten to suit. By default nothing outside the new
+All projects build with CMake (see the `build-cmake` skill); there are no checked-in Xcode or
+Visual Studio projects.
+
+Pass a fourth argument to create the project outside this repo; the iPlug2 path in its
+`CMakeLists.txt` is rewritten to suit. By default nothing outside the new
 project is modified — pass `--rewrite-root` to also repoint this repo's `bump_version.py`,
 `CMakeLists.txt`, `.vscode/` and `.github/` at it, which is what you want when the repo is
 becoming your plugin's repo rather than gaining another project alongside the templates.

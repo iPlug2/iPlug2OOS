@@ -33,22 +33,6 @@ jobs:
       with:
         submodules: recursive
 
-    - name: Cache Prebuilt Libs
-      id: cache-deps
-      uses: actions/cache@v3
-      with:
-        path: |
-          modules/iPlug2/Dependencies/Build
-          modules/iPlug2/Dependencies/iPlug
-        key: ${{runner.os}}-deps-${{hashFiles('modules/iPlug2/Dependencies/download-prebuilt-libs.sh', 'modules/iPlug2/Dependencies/IGraphics/build-igraphics-libs-mac.sh', 'modules/iPlug2/Dependencies/IGraphics/build-skia-mac.sh')}}
-
-    - name: Get Prebuilt Libs
-      if: steps.cache-deps.outputs.cache-hit != 'true'
-      shell: bash
-      run: |
-        cd modules/iPlug2/Dependencies
-        ./download-prebuilt-libs.sh
-
     - name: Cache VST3 SDK
       id: cache-vst3
       uses: actions/cache@v3
@@ -63,17 +47,6 @@ jobs:
       run: |
         cd modules/iPlug2/Dependencies/IPlug
         ./download-vst3-sdk.sh ${{env.VST3_VER}} build-validator
-
-    - name: Get VST2 SDK
-      shell: bash
-      env:
-        VST2_SDK: ${{secrets.VST2_SDK}}
-      run: |
-        set -eo pipefail
-        mkdir tmp
-        echo $VST2_SDK | base64 -d > tmp/tmp.zip
-        unzip tmp/tmp.zip -d tmp
-        mv tmp/VST2_SDK/* modules/iPlug2/Dependencies/IPlug/VST2_SDK
 
     - name: Cache CLAP SDK
       id: cache-clap

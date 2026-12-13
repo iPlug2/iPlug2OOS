@@ -16,17 +16,20 @@ kAudioUnitType_MIDIProcessor    = "aumi"
 
 sys.path.insert(0, os.path.join(os.getcwd(), IPLUG2_ROOT + '/Scripts'))
 
-from parse_config import parse_config, parse_xcconfig
+from parse_config import parse_config
+
+# Minimum OS written to the plists. Keep in step with CMAKE_OSX_DEPLOYMENT_TARGET, which iPlug2's
+# CMake defaults to 13.0.
+DEPLOYMENT_TARGET = "13.0"
 
 def main():
   config = parse_config(projectpath)
-  xcconfig = parse_xcconfig(os.path.join(os.getcwd(), IPLUG2_ROOT +  '/../../common-mac.xcconfig'))
 
   CFBundleGetInfoString = config['BUNDLE_NAME'] + " v" + config['FULL_VER_STR'] + " " + config['PLUG_COPYRIGHT_STR']
   CFBundleVersion = config['FULL_VER_STR']
   CFBundlePackageType = "BNDL"
   CSResourcesFileMapped = True
-  LSMinimumSystemVersion = xcconfig['DEPLOYMENT_TARGET']
+  LSMinimumSystemVersion = DEPLOYMENT_TARGET
 
   print("Processing Info.plist files...")
 
