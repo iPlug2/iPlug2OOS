@@ -313,6 +313,19 @@ def fix_scripts_iplug2_dir(outputpath, iplug2folder):
       with open(fullpath, "w", encoding="utf-8", newline="") as fh:
         fh.write(newtext)
 
+def set_plist_uniqueid(outputpath, olduniqueid, uniqueid):
+  """The CMake build copies resources/*.plist as they are, so the AU subtype and bundle
+  signature in them must be changed along with PLUG_UNIQUE_ID or auval rejects the AU."""
+  resources = os.path.join(outputpath, "resources")
+
+  if not os.path.isdir(resources):
+    return
+
+  for f in sorted(os.listdir(resources)):
+    if f.endswith(".plist"):
+      print("Setting unique ID in " + f + " to " + uniqueid)
+      replacestrs(os.path.join(resources, f), "<string>" + olduniqueid + "</string>", "<string>" + uniqueid + "</string>")
+
 def fix_cmake_iplug2_dir(outputpath, iplug2folder):
   """Point the duplicated CMakeLists.txt at iPlug2. Its default is ../modules/iPlug2, which is
   only true for a project sitting in this repo, so an out-of-source duplicate needs rewriting."""
@@ -480,11 +493,13 @@ def main():
 
     # a REAPER extension has no plugin id to randomise
     if config["PLUG_UNIQUE_ID"]:
+      olduniqueid = config["PLUG_UNIQUE_ID"]
       uniqueid = randomFourChar()
 
       # set_uniqueid() re-parses config.h into the same dict, leaving the old ID in it
       set_uniqueid(outputpath, uniqueid)
       config["PLUG_UNIQUE_ID"] = uniqueid
+      set_plist_uniqueid(outputpath, olduniqueid, uniqueid)
 
     # the VST3 class ID is derived from PLUG_MFR_ID and PLUG_UNIQUE_ID, so the REAPER project must be updated to match
     if len(config["PLUG_MFR_ID"]) == 4:
