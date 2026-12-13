@@ -1,65 +1,67 @@
 ---
 name: iterate-wasm
-description: Build and preview an iPlug2 plugin in a browser using the CMake WebAssembly (WASM) target. Use for renaming TemplateProject before a first preview, interactive UI edits, resize and control checks, or Web Audio tests.
+description: Preview and iterate on iPlug2 IGraphics or WebView plugins in a browser using CMake and WebAssembly (WASM). Use for first previews, template duplication before preview, incremental UI or DSP builds, and Web Audio checks.
 ---
 
-# Iterate on an iPlug2 plugin in a browser
+# Iterate on a plugin in the browser
 
-## Rename the template when requested
+## Select the plugin
 
-For a first-time project rename, follow the repository's `new-plugin` workflow. Skip this step for an existing plugin, a preview alone or a display-label edit. The script keeps the original template and redirects repository files to the new copy.
+Read the requested project's `CMakeLists.txt`. Resolve the name passed to `iplug_add_plugin` (often `PROJECT_NAME`), check for `WASM` and identify `UI WEBVIEW`. Use the real target name wherever the examples use `EchoLab`. If no plugin was specified, follow the active root `add_subdirectory`. REAPER extension templates have no plugin WASM preview. Use their native build workflow instead.
 
-1. Get the plugin name (a valid C++ identifier) and manufacturer (no spaces). Check that the destination is unused and the root CMake project still selects `TemplateProject`.
-2. From the repository root, check for `modules/iPlug2/Scripts/parse_config.py`. The duplicator imports it even when CMake uses an external framework. Initialize the submodule as described below if needed.
-3. Run `python3 duplicate.py TemplateProject EchoLab ExampleAudio` with the requested names. Review the generated plugin's `config.h`, including its IDs, and changes to root CMake, workflows and editor settings.
-4. Reconfigure with `cmake --preset web`. For this example build `EchoLab-wasm-dist` and serve `build/web/out/EchoLab/serve.py`. If a template preview is running, switch to the new distribution and verify the new name in the editor.
+For an existing plugin or a simple display-label edit, skip duplication. When asked to create or rename a template for preview, follow the `new-plugin` workflow from the repo root.
 
-## Build the preview
+- Choose `PluginTemplateIGraphics` for C++ controls or `PluginTemplateWebView` for HTML/CSS/JS. On checkouts with older names, use the corresponding `TemplateProject` or `TemplateProjectWebView` directory. Check which exists before running the command.
+- Confirm the destination is unused. Substitute the requested plugin name (a C++ identifier) and manufacturer (no spaces) in `python3 duplicate.py PluginTemplateIGraphics EchoLab ExampleAudio`. The script needs `modules/iPlug2/Scripts/parse_config.py` even with an external CMake framework. Initialize the submodule if missing.
+- By default the script preserves the template and leaves the repo configuration alone. A fourth positional argument selects an existing output parent outside the repo. Use `--rewrite-root` only when the user wants this repo to build and release the new plugin by default. Review changes to root CMake, versioning, editor settings and CI in that case. Check the generated `config.h` IDs.
 
-Work from the repository root. Follow `add_subdirectory` to the requested plugin and use its `iplug_add_plugin` target name in place of `TemplateProject` below. Check that its formats include WASM. If several plugins match, resolve which one the user means before editing.
+## Build the first preview
 
-Use the configured `IPLUG2_DIR` or initialize the pinned framework with `git submodule update --init --recursive modules/iPlug2` if missing. For an external checkout pass `-DIPLUG2_DIR=<path>` at configure time.
+Check CMake 3.25+, Ninja, Python 3 and Emscripten. Activate the SDK in the build shell (`source /path/to/emsdk/emsdk_env.sh` or `& 'C:\path\to\emsdk\emsdk_env.ps1'` in PowerShell). The web preset reads `EMSDK` and `EMSDK_NODE`. Use `git submodule update --init --recursive modules/iPlug2` for a missing pinned framework or pass `-DIPLUG2_DIR=<path>` at configure time for an external checkout.
 
-Check CMake 3.25+, Ninja, Python 3 and Emscripten. Activate the installed SDK in the build shell (`source /path/to/emsdk/emsdk_env.sh` or `& 'C:\path\to\emsdk\emsdk_env.ps1'` in PowerShell). The preset reads `EMSDK` and `EMSDK_NODE`. Repeat activation for fresh shells as needed.
+Choose one build directory per source tree. Run the following from the repo root.
+
+**Plugin selected by the root** — use the web preset and `build/web`.
 
 ```sh
 cmake --preset web
-cmake --build --preset web --target TemplateProject-wasm-dist
+cmake --build build/web --target EchoLab-wasm-dist
 ```
 
-Check for `index.html`, `serve.py`, `styles/style.css` and the plugin's `-bundle.js`, `-processor.js` and `-dsp.js` under `build/web/out/TemplateProject/` (JS files in `scripts/`). The Makefile workflow stages a separate `build-web-wasm/` tree. See the CMake job in `.github/workflows/build-wasm.yml`.
+**Other template, sibling or external plugin** — configure its directory directly with a separate build tree. Replace the source path after `-S` as needed. This works without repointing the repo. The example uses a POSIX shell. In PowerShell substitute `$env:EMSDK` for `$EMSDK`.
+
+```sh
+cmake -S EchoLab -B build/web-EchoLab -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="$EMSDK/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake"
+cmake --build build/web-EchoLab --target EchoLab-wasm-dist
+```
+
+Serve `<build-dir>/out/EchoLab/` directly. Check for `index.html`, `serve.py`, `styles/style.css`, and the plugin's bundle, UI, processor and DSP scripts in `scripts/`. WebView also stages `web/index.html`. The release script's `build-web-wasm/` is a separate copy that incremental builds won't refresh.
 
 ## Open one live preview
 
-Run the staged server in a persistent background session using the available Python 3 executable. It serves the distribution with the isolation headers for SharedArrayBuffer.
+Run the staged server in a persistent background session using Python 3. For the sibling example use `python3 build/web-EchoLab/out/EchoLab/serve.py --port 8080`.
 
-```sh
-python3 build/web/out/TemplateProject/serve.py --port 8080
-```
+Reuse an existing server only for the same distribution. If another app owns the port, choose a free one. Check that the local URL returns the expected plugin page with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`.
 
-Reuse an existing server for the same distribution. If another app owns the port, choose a free one. Check that the local URL returns the expected plugin page with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`.
-
-Use the browser the user requested. Otherwise prefer a visible built-in browser, then a connected browser with automation support. Reuse a matching tab or open the server URL (for example, `http://127.0.0.1:8080/`). Keep the tab and server for subsequent edits.
-
-If browser control is unavailable, continue with the build and HTTP checks. Share the verified local URL and a short manual check for the requested change. State which visual, interaction or audio checks remain unverified.
+Use the requested browser or prefer a visible built-in browser, then a connected browser with automation. Open the host root (e.g. `http://127.0.0.1:8080/`) so the WebView editor gets its plugin bridge. Reuse the tab and server. If browser control is unavailable, verify the build and HTTP response, share the URL and provide a manual check for the change.
 
 ## Choose the smallest rebuild
 
-Start with a complete `-wasm-dist` preview. For subsequent edits, run `cmake --build --preset web --target <target>` using the plugin name in place of `TemplateProject`.
+After the first successful distribution build, run `cmake --build <build-dir> --target <target>` in the same build tree.
 
 | Changes since the last successful build | Target |
 | --- | --- |
-| Editor C++ only, e.g. layout under `#if IPLUG_EDITOR` | `TemplateProject-wasm-ui` |
-| DSP only, e.g. `ProcessBlock` under `#if IPLUG_DSP` | `TemplateProject-wasm-dsp-dist` |
-| Both halves, shared code, parameter definitions, configuration, resources, or uncertain scope | `TemplateProject-wasm-dist` |
+| Editor C++ only, e.g. layout under `#if IPLUG_EDITOR` | `EchoLab-wasm-ui` |
+| DSP only, e.g. `ProcessBlock` under `#if IPLUG_DSP` | `EchoLab-wasm-dsp-dist` |
+| Only existing files listed in WebView `WEB_RESOURCES` | `EchoLab_wasm_webview_resources` |
+| Shared code, both halves, parameters, configuration, other resources or uncertain scope | `EchoLab-wasm-dist` |
 
-Both halves compile the same plugin source, so even a guarded edit can trigger both compiles in a full build. The UI target writes straight into the served scripts directory. Avoid `-wasm-ui-dist` for editor-only C++ changes because it also depends on the DSP distribution. The DSP distribution stages the worklet and processor without building the editor. If the other half is missing or stale, rebuild the full distribution.
+Both halves compile the same plugin source. The UI target writes directly to the served scripts directory. The `-wasm-ui-dist` target also depends on DSP. The WebView resource target copies changed files into `web/` without compiling C++. Reconfigure after changing source or resource lists. Use the full distribution if a partial target is unavailable or another component is stale.
 
-## Edit, rebuild and check
+## Check each change
 
-- For a visual change, capture the starting view. Use screenshots and pointer gestures for IGraphics canvas controls, and accessible labels for HTML host controls. Wait for the plugin editor itself to render. If only the host appears, check failed asset requests, isolation headers and runtime errors before editing layout code.
-- Edit plugin sources and resources. For this template, layout lives in `mLayoutFunc` in the plugin .cpp. Check both initial placement and the resize path. Generated files under `build/web` are disposable.
-- After each change, rebuild using the table above. Reconfigure for changes to build inputs such as resource lists. Reload the same tab only after success, restore the test state and compare at the same size. If assets appear stale, check the served files and retry with browser cache bypassed or a fresh local port.
-- Exercise the changed control and verify visible feedback. For example, drag TemplateProject's Gain slider, resize the editor and check its position and value. For audio tests, use the host's **Start Audio** button and a quiet **Tone** for effects or a note for instruments. TemplateProject starts at 0% gain. Stop test audio afterwards. Distinguish observed audio output from a moving slider or an enabled audio context.
-- If a rebuild fails, keep the previous view open and label it as stale. After a successful reload, confirm the requested change in the editor. TemplateProject also displays a build timestamp for changes that recompile its editor source.
-- Leave the latest successful preview visible for further iteration. Report the URL, change, checks and any limitations. Stop the server you started when the user is done with it.
+- Capture the initial editor for visual edits. If only the host appears, check failed asset requests, isolation headers and runtime errors. Edit source files, keeping generated output disposable.
+- For IGraphics, inspect `mLayoutFunc` and its resize path. Use screenshots and pointer gestures to verify canvas controls. For WebView, edit `resources/web/`, register new files in `WEB_RESOURCES` and check that editor controls still communicate with the plugin.
+- Reload the same tab only after a successful build. Restore the test state, compare at the same size, exercise the changed control and check resizing. If a build fails, label the previous view as stale. If a reload looks stale, verify the served files and bypass the browser cache.
+- For audio checks, inspect the initial gain, use **Start Audio** and a quiet **Tone** for effects or a note for instruments. Stop test audio afterwards. Only report audio output when actually observed.
+- Leave the successful preview visible. Report the URL, changes, checks and limitations. Stop the server you started when the user is done with it.
