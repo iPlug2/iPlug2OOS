@@ -43,11 +43,23 @@ Use the browser the user requested. Otherwise prefer a visible built-in browser,
 
 If browser control is unavailable, continue with the build and HTTP checks. Share the verified local URL and a short manual check for the requested change. State which visual, interaction or audio checks remain unverified.
 
+## Choose the smallest rebuild
+
+Start with a complete `-wasm-dist` preview. For subsequent edits, run `cmake --build --preset web --target <target>` using the plugin name in place of `TemplateProject`.
+
+| Changes since the last successful build | Target |
+| --- | --- |
+| Editor C++ only, e.g. layout under `#if IPLUG_EDITOR` | `TemplateProject-wasm-ui` |
+| DSP only, e.g. `ProcessBlock` under `#if IPLUG_DSP` | `TemplateProject-wasm-dsp-dist` |
+| Both halves, shared code, parameter definitions, configuration, resources, or uncertain scope | `TemplateProject-wasm-dist` |
+
+Both halves compile the same plugin source, so even a guarded edit can trigger both compiles in a full build. The UI target writes straight into the served scripts directory. Avoid `-wasm-ui-dist` for editor-only C++ changes because it also depends on the DSP distribution. The DSP distribution stages the worklet and processor without building the editor. If the other half is missing or stale, rebuild the full distribution.
+
 ## Edit, rebuild and check
 
 - For a visual change, capture the starting view. Use screenshots and pointer gestures for IGraphics canvas controls, and accessible labels for HTML host controls. Wait for the plugin editor itself to render. If only the host appears, check failed asset requests, isolation headers and runtime errors before editing layout code.
 - Edit plugin sources and resources. For this template, layout lives in `mLayoutFunc` in the plugin .cpp. Check both initial placement and the resize path. Generated files under `build/web` are disposable.
-- After each change, rerun the **distribution build** above. Reconfigure for changes to build inputs such as resource lists. Reload the same tab only after success, restore the test state and compare at the same size. If assets appear stale, check the served files and retry with browser cache bypassed or a fresh local port.
+- After each change, rebuild using the table above. Reconfigure for changes to build inputs such as resource lists. Reload the same tab only after success, restore the test state and compare at the same size. If assets appear stale, check the served files and retry with browser cache bypassed or a fresh local port.
 - Exercise the changed control and verify visible feedback. For example, drag TemplateProject's Gain slider, resize the editor and check its position and value. For audio tests, use the host's **Start Audio** button and a quiet **Tone** for effects or a note for instruments. TemplateProject starts at 0% gain. Stop test audio afterwards. Distinguish observed audio output from a moving slider or an enabled audio context.
 - If a rebuild fails, keep the previous view open and label it as stale. After a successful reload, confirm the requested change in the editor. TemplateProject also displays a build timestamp for changes that recompile its editor source.
 - Leave the latest successful preview visible for further iteration. Report the URL, change, checks and any limitations. Stop the server you started when the user is done with it.
