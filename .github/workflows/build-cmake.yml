@@ -251,6 +251,8 @@ jobs:
         include:
           - template: PluginTemplateWebView
             artifact: PluginTemplateWebView.exe
+          - template: ReaperExtTemplate
+            artifact: reaper_ReaperExtTemplate.dll
           - template: ReaperExtTemplateWebView
             artifact: reaper_ReaperExtTemplateWebView.dll
     steps:

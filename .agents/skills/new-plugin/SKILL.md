@@ -22,6 +22,7 @@ Use this skill when the user wants to create a new plugin project in this out-of
    |---|---|
    | `PluginTemplate` | A plugin with an IGraphics (C++) UI |
    | `PluginTemplateWebView` | A plugin with a WebView (HTML/CSS/JS) UI |
+   | `ReaperExtTemplate` | A REAPER extension with an IGraphics (C++) UI |
    | `ReaperExtTemplateWebView` | A REAPER extension with a WebView UI |
 
    ```bash

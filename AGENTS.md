@@ -7,6 +7,7 @@ This repo keeps plugin projects separate from the iPlug2 framework. Structure:
 - @modules/iPlug2 - Framework as git submodule
 - PluginTemplate - Base template for new plugins (IGraphics UI)
 - PluginTemplateWebView - Plugin template with a WebView UI (HTML/CSS/JS), CMake only
+- ReaperExtTemplate - REAPER extension (not a plugin) with an IGraphics UI, CMake only, macOS/Windows
 - ReaperExtTemplateWebView - REAPER extension (not a plugin) with a WebView UI, CMake only, macOS/Windows
 - duplicate.py - Script to create new projects by duplicating a template
 
