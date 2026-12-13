@@ -51,8 +51,7 @@ jobs:
       with:
         submodules: recursive
 
-    # The windows-2022 image no longer has unzip in Git Bash, which download-prebuilt-libs.sh
-    # and pandoc/actions/setup need.
+    # The windows-2022 image no longer has unzip in Git Bash, which pandoc/actions/setup needs.
     - name: Install unzip
       if: runner.os == 'Windows'
       shell: bash
@@ -68,12 +67,6 @@ jobs:
       run: |
         cd modules/iPlug2/Dependencies/IPlug
         ./download-iplug-sdks.sh
-      shell: bash
-
-    - name: Get Prebuilt Libs
-      run: |
-        cd modules/iPlug2/Dependencies
-        ./download-prebuilt-libs.sh
       shell: bash
 
     - name: Get Archive Name macOS
@@ -112,10 +105,6 @@ jobs:
         asset_path: ${{env.PROJECT_NAME}}/${{matrix.build_dir}}/out/${{steps.mac_archivename_step.outputs.archive_name}}.dmg
         asset_name: ${{steps.mac_archivename_step.outputs.archive_name}}.dmg
         asset_content_type: application/octet-stream
-
-    - name: Add msbuild to PATH (Windows)
-      if: matrix.os == 'windows-2022'
-      uses: microsoft/setup-msbuild@v1
 
     - name: Setup Python3
       if: matrix.os == 'windows-2022'
@@ -182,6 +171,7 @@ jobs:
           libgdk-pixbuf-2.0-dev \
           libglib2.0-dev \
           libgtk-3-dev \
+          libwebkit2gtk-4.1-dev \
           libfreetype-dev \
           libfontconfig-dev \
           libasound2-dev \

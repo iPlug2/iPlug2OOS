@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-# This script initializes the cloned iPlug2OOS repo, downloading dependencies, and tools
+# This script initializes the cloned iPlug2Templates repo, downloading dependencies, and tools
 
 cd "$(dirname "$0")"
 

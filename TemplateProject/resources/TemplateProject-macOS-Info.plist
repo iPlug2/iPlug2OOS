@@ -21,7 +21,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>0.0.0</string>
 	<key>CFBundleSignature</key>
-	<string>9c0G</string>
+	<string>y1Hs</string>
 	<key>CFBundleVersion</key>
 	<string>0.0.0</string>
 	<key>CSResourcesFileMapped</key>
@@ -29,7 +29,7 @@
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.music</string>
 	<key>LSMinimumSystemVersion</key>
-	<string>10.13.0</string>
+	<string>13.0</string>
 	<key>NSMainNibFile</key>
 	<string>TemplateProject-macOS-MainMenu</string>
 	<key>NSMicrophoneUsageDescription</key>

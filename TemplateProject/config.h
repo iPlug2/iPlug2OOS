@@ -2,7 +2,7 @@
 #define PLUG_MFR "AcmeInc"
 #define PLUG_VERSION_HEX 0x00000000
 #define PLUG_VERSION_STR "0.0.0"
-#define PLUG_UNIQUE_ID '9c0G'
+#define PLUG_UNIQUE_ID 'y1Hs'
 #define PLUG_MFR_ID 'Acme'
 #define PLUG_URL_STR "https://iplug2.github.io"
 #define PLUG_EMAIL_STR "spam@me.com"
