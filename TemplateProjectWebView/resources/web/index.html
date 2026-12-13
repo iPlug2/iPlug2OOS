@@ -104,6 +104,33 @@
 
     function OnControlChange(ctrlTag, value) {}
 
+    // The WASM host installs the optional bridge before importing this editor's scripts.
+    window.iPlugWebMCP?.registerAction({
+      id: 'reset-gain',
+      label: 'Reset gain to its default',
+      run() {
+        const info = window.parameters?.[0];
+        // The DSP bridge supplies defaultNormalized. The WebView delegate sends
+        // real units, so use the linear gain range when only those are available.
+        let normalized = info?.defaultNormalized;
+        if (normalized === undefined && Number.isFinite(info?.default) &&
+            Number.isFinite(info.min) && Number.isFinite(info.max) && info.max > info.min) {
+          normalized = (info.default - info.min) / (info.max - info.min);
+        }
+        if (!Number.isFinite(normalized) || normalized < 0 || normalized > 1)
+          throw new Error('Gain default unavailable. Wait for the parameter list before resetting.');
+
+        BPCFUI(0);
+        try {
+          SPVFUI(0, normalized);
+        } finally {
+          EPCFUI(0);
+        }
+        OnParamChange(0, normalized);
+        return { normalized };
+      }
+    });
+
     // Called by script.js for arbitrary messages from the plugin. The plugin
     // sends the parameter list as JSON once the web content has loaded.
     function OnMessage(msgTag, dataSize, data) {
@@ -133,9 +160,9 @@
 
     <div class="button-group">
       <span class="group-label">Editor size</span>
-      <button-control onclick="SAMFUI(kMsgTagButtonSmall)">Small</button-control>
-      <button-control onclick="SAMFUI(kMsgTagButtonMedium)">Medium</button-control>
-      <button-control onclick="SAMFUI(kMsgTagButtonLarge)">Large</button-control>
+      <button-control data-iplug-action="size-small" onclick="SAMFUI(kMsgTagButtonSmall)">Small</button-control>
+      <button-control data-iplug-action="size-medium" onclick="SAMFUI(kMsgTagButtonMedium)">Medium</button-control>
+      <button-control data-iplug-action="size-large" onclick="SAMFUI(kMsgTagButtonLarge)">Large</button-control>
     </div>
   </div>
 </body>
