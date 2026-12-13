@@ -237,14 +237,14 @@ jobs:
   #
   # The root CMakeLists.txt only references PROJECT_NAME, so these are
   # configured directly. No --preset: CMakePresets.json lives at the repo root
-  # and presets are read from the source directory. Omitting -G picks the
-  # newest installed Visual Studio.
+  # and presets are read from the source directory. Same runner and Visual
+  # Studio version as the windows job, so both build with the same toolchain.
   # ==========================================================================
   windows-templates:
     name: Windows (${{ matrix.template }})
     needs: parse-commands
     if: needs.parse-commands.outputs.should_run == 'true'
-    runs-on: windows-latest
+    runs-on: windows-2022
     strategy:
       fail-fast: false
       matrix:
@@ -277,7 +277,7 @@ jobs:
           ./download-iplug-sdks.sh
 
       - name: CMake Configure
-        run: cmake -S ${{ matrix.template }} -B build/${{ matrix.template }} -A x64
+        run: cmake -S ${{ matrix.template }} -B build/${{ matrix.template }} -G "Visual Studio 17 2022" -A x64
 
       - name: Build
         run: cmake --build build/${{ matrix.template }} --config Release

@@ -10,5 +10,9 @@ include(${IPLUG2_DIR}/iPlug2.cmake)
 
 find_package(iPlug2 REQUIRED)
 
+# The root builds a single project: the one CMakePresets.json, bump_version.py and the release
+# workflows target, which `duplicate.py --rewrite-root` repoints at a new plugin. The other
+# templates build from their own directory, e.g.
+#   cmake -S TemplateProjectWebView -B build/TemplateProjectWebView
 add_subdirectory(TemplateProject)
 # add_subdirectory(TemplateProjectWebView)
