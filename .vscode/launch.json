@@ -1,36 +1,20 @@
 {
+    // Debug the target selected in the CMake Tools status bar (e.g. TemplateProject-app).
+    // Configure and build with CMake Tools first; it uses the presets in CMakePresets.json.
     "version": "0.2.0",
     "configurations": [
-        // {
-        //     "name": "(lldb) Launch Reaper VST2",
-        //     "type": "lldb",
-        //     "request": "launch",
-        //     "program": "/Applications/REAPER.app",
-        //     "args": ["${workspaceFolder}/TemplateProject/TemplateProject.RPP"],
-        //     "preLaunchTask": "build VST2 Debug",
-        // },
-        // {
-        //     "name": "(lldb) Launch Reaper VST3",
-        //     "type": "lldb",
-        //     "request": "launch",
-        //     "program": "/Applications/REAPER.app",
-        //     "args": ["${workspaceFolder}/TemplateProject/TemplateProject.RPP"],
-        //     "preLaunchTask": "build VST3 Debug",
-        // },
-        // {
-        //     "name": "(lldb) Launch Reaper AUv2",
-        //     "type": "lldb",
-        //     "request": "launch",
-        //     "program": "/Applications/REAPER.app",
-        //     "args": ["${workspaceFolder}/TemplateProject/TemplateProject.RPP"],
-        //     "preLaunchTask": "build AUv2 Debug",
-        // },
         {
-            "name": "(lldb) Launch APP",
+            "name": "(lldb) Launch CMake target",
             "type": "lldb",
             "request": "launch",
-            "program": "~/Applications/TemplateProject.app",
-            "preLaunchTask": "build APP Debug"
+            "program": "${command:cmake.launchTargetPath}"
+        },
+        {
+            "name": "(Windows) Launch CMake target",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${command:cmake.launchTargetPath}",
+            "cwd": "${workspaceFolder}"
         }
     ]
 }

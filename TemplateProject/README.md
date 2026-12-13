@@ -1,6 +1,21 @@
 # TemplateProject readme
 
-iPlug2 template project
+An iPlug2 **audio plug-in** (VST3, CLAP, AU, AAX, standalone app and Web) with an **IGraphics UI**, drawn in C++ in `TemplateProject.cpp`. For an HTML/CSS/JS UI, start from `../TemplateProjectWebView` instead.
+
+## Building
+
+Build with CMake, from this folder:
+
+```bash
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+```
+
+or from the repo root with the presets in `CMakePresets.json` (`cmake --list-presets`), which build the project the root `CMakeLists.txt` adds. Use `-G Xcode` or a Visual Studio generator to get an IDE project. `IPLUG_DEPLOY_PLUGINS` defaults to `ON`, so the plug-ins are copied to the system plug-in folders; pass `-DIPLUG_DEPLOY_PLUGINS=OFF` to stop that. See the `build-cmake` skill for more.
+
+## Distribution builds
+
+`scripts/makedist-mac.sh`, `scripts/makedist-win.bat`, `scripts/makedist-linux.sh` and `scripts/makedist-wasm.sh` build a Release with CMake and package it (installer, zip or tarball) in `build-mac/out`, `build-win/out`, `build-linux/out` and `build-web-wasm`. Pass `demo` to build with `DEMO_VERSION=1`. Run `../bump_version.py` to update the version in `config.h`, the Info.plists and the Windows installer script.
 
 ## Distribution docs
 

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(iPlug2OOS)
+project(iPlug2Templates)
 
 # iPlug2 framework location. Default to the in-tree submodule, but allow an
 # external canonical checkout via `-DIPLUG2_DIR=/path` or the IPLUG2_DIR
@@ -10,4 +10,9 @@ include(${IPLUG2_DIR}/iPlug2.cmake)
 
 find_package(iPlug2 REQUIRED)
 
+# The root builds a single project: the one CMakePresets.json, bump_version.py and the release
+# workflows target, which `duplicate.py --rewrite-root` repoints at a new plugin. The other
+# templates build from their own directory, e.g.
+#   cmake -S TemplateProjectWebView -B build/TemplateProjectWebView
 add_subdirectory(TemplateProject)
+# add_subdirectory(TemplateProjectWebView)

@@ -20,7 +20,7 @@ TemplateProject::TemplateProject(const InstanceInfo& info)
     const IRECT innerBounds = bounds.GetPadded(-10.f);
     const IRECT sliderBounds = innerBounds.GetFromLeft(150).GetMidVPadded(100);
     const IRECT versionBounds = innerBounds.GetFromTRHC(300, 20);
-    const IRECT titleBounds = innerBounds.GetCentredInside(200, 50);
+    const IRECT titleBounds = innerBounds.GetCentredInside(300, 50);
 
     if (pGraphics->NControls()) {
       pGraphics->GetBackgroundControl()->SetTargetAndDrawRECTs(bounds);
@@ -35,7 +35,7 @@ TemplateProject::TemplateProject(const InstanceInfo& info)
     pGraphics->LoadFont("Roboto-Regular", ROBOTO_FN);
     pGraphics->AttachPanelBackground(COLOR_LIGHT_GRAY);
     pGraphics->AttachControl(new IVSliderControl(sliderBounds, kParamGain), kCtrlTagSlider);
-    pGraphics->AttachControl(new ITextControl(titleBounds, "TemplateProject", IText(30)), kCtrlTagTitle);
+    pGraphics->AttachControl(new ITextControl(titleBounds, "iPlug2 TemplateProject", IText(30)), kCtrlTagTitle);
     WDL_String buildInfoStr;
     GetBuildInfoStr(buildInfoStr, __DATE__, __TIME__);
     pGraphics->AttachControl(new ITextControl(versionBounds, buildInfoStr.Get(), DEFAULT_TEXT.WithAlign(EAlign::Far)), kCtrlTagVersionNumber);
