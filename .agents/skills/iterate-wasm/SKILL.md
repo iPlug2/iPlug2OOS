@@ -39,7 +39,7 @@ Serve `<build-dir>/out/EchoLab/` directly. Check for `index.html`, `serve.py`, `
 
 ## Optional WebMCP preview
 
-For local parameter automation or live layout experiments, check whether the framework supports `IPLUG2_WASM_WEBMCP`. Add `-DIPLUG2_WASM_WEBMCP=ON` to the configure command in a dedicated build directory. For example, use `cmake --preset web -B build/webmcp -DIPLUG2_WASM_WEBMCP=ON` followed by `cmake --build build/webmcp --target EchoLab-wasm-dist` for the root plugin. Keep release builds separate.
+For local parameter automation or live layout experiments, check whether the framework supports `IPLUG2_WASM_WEBMCP`. Add `-DIPLUG2_WASM_WEBMCP=ON` to the configure command in a dedicated build directory. For example, use `cmake --preset web -B build/webmcp -DIPLUG2_WASM_WEBMCP=ON` followed by `cmake --build build/webmcp --target EchoLab-wasm-dist` for the root plugin. Keep release builds separate and leave WebMCP off for public distributions. Any script on the enabled page can drive the plugin, read or restore state and capture the editor.
 
 - If the browser exposes plugin tools, discover their names and call the plugin's `get_status` first. Check each tool's availability. If the host supports page scripting, the development shim at `?iplugWebMCPShim=1` offers `window.__iplugWebMCPShim.list()` and `.call(fullName, input)`. Otherwise use normal browser controls.
 - For IGraphics, inspect `get_ui_tree`, prefer stable control tags and try `set_control_bounds` or `set_control_style`. Use `undo` or inspect `export_layout`. Live changes disappear on reload. Apply the requested edits to the C++ layout and verify after rebuilding.

@@ -53,7 +53,15 @@ python3 build/webmcp/out/TemplateProject/serve.py --port 8080
 
 Open [the local preview](http://127.0.0.1:8080/) and discover the plugin's `get_status` tool. Start audio to enable parameter and state operations. See [iterate-wasm](.agents/skills/iterate-wasm/SKILL.md) for standalone WebView builds, incremental rebuilds and the browser fallback. Keep the option off for public distributions.
 
-To run the browser checks, serve the unmodified IGraphics and WebView templates with WebMCP enabled and a separate default IGraphics build with it disabled. With Playwright and a WebMCP-capable Chromium installed, pass the three server URLs in that order to `node Tests/webmcp.cjs`. Set `PLAYWRIGHT_CHANNEL=msedge` or `chrome` to use an installed browser.
+To run the browser checks, serve the unmodified IGraphics and WebView templates with WebMCP enabled and a separate default IGraphics build with it disabled. Install the tested Playwright version and run the checks with the three URLs in that order.
+
+```sh
+npm install --prefix Tests --no-save --package-lock=false playwright@1.62.1
+npx --prefix Tests playwright install chromium
+node Tests/webmcp.cjs http://127.0.0.1:8080/ http://127.0.0.1:8081/ http://127.0.0.1:8082/
+```
+
+The test enables `--enable-blink-features=WebMCP` and needs a browser with `document.modelContext.getTools` and `executeTool`. Set `PLAYWRIGHT_CHANNEL=msedge` or `chrome` to use an installed browser.
 
 ### Linux
 
