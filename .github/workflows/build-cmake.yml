@@ -180,10 +180,10 @@ jobs:
           if-no-files-found: warn
 
   # ==========================================================================
-  # Windows - Visual Studio 2022 (Default)
+  # Windows - Visual Studio (Default)
   # ==========================================================================
-  windows-vs2022:
-    name: Windows (VS2022)
+  windows:
+    name: Windows (Visual Studio)
     needs: parse-commands
     if: needs.parse-commands.outputs.should_run == 'true'
     runs-on: windows-2022
@@ -212,25 +212,200 @@ jobs:
           ./download-iplug-sdks.sh
 
       - name: CMake Configure
-        run: cmake --preset=windows-vs2022
+        run: cmake --preset=windows
 
       - name: Build
-        run: cmake --build --preset=windows-vs2022
+        run: cmake --build --preset=windows
 
       - name: Verify Bundles
         shell: pwsh
         run: |
-          if (!(Test-Path "build\windows-vs2022\out\${{env.PROJECT_NAME}}.exe")) { exit 1 }
-          if (!(Test-Path "build\windows-vs2022\out\${{env.PROJECT_NAME}}.vst3")) { exit 1 }
-          if (!(Test-Path "build\windows-vs2022\out\${{env.PROJECT_NAME}}.clap")) { exit 1 }
+          if (!(Test-Path "build\windows\out\${{env.PROJECT_NAME}}.exe")) { exit 1 }
+          if (!(Test-Path "build\windows\out\${{env.PROJECT_NAME}}.vst3")) { exit 1 }
+          if (!(Test-Path "build\windows\out\${{env.PROJECT_NAME}}.clap")) { exit 1 }
           echo "All bundles exist"
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: windows-vs2022-artifacts
-          path: build/windows-vs2022/out/
+          name: windows-artifacts
+          path: build/windows/out/
           if-no-files-found: warn
+
+  # ==========================================================================
+  # Windows - the other templates
+  #
+  # The root CMakeLists.txt only references PROJECT_NAME, so these are
+  # configured directly. No --preset: CMakePresets.json lives at the repo root
+  # and presets are read from the source directory. Omitting -G picks the
+  # newest installed Visual Studio.
+  # ==========================================================================
+  windows-templates:
+    name: Windows (${{ matrix.template }})
+    needs: parse-commands
+    if: needs.parse-commands.outputs.should_run == 'true'
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - template: TemplateProjectWebView
+            artifact: TemplateProjectWebView.exe
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.parse-commands.outputs.pr_sha || github.sha }}
+          submodules: recursive
+
+      - name: Cache IPlug SDKs
+        id: cache-sdks
+        uses: actions/cache@v4
+        with:
+          path: |
+            modules/iPlug2/Dependencies/IPlug/VST3_SDK
+            modules/iPlug2/Dependencies/IPlug/CLAP_SDK
+            modules/iPlug2/Dependencies/IPlug/CLAP_HELPERS
+          key: iplug-sdks-${{ hashFiles('modules/iPlug2/Dependencies/IPlug/download-iplug-sdks.sh') }}
+
+      - name: Get SDKs
+        if: steps.cache-sdks.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          cd modules/iPlug2/Dependencies/IPlug
+          ./download-iplug-sdks.sh
+
+      - name: CMake Configure
+        run: cmake -S ${{ matrix.template }} -B build/${{ matrix.template }} -A x64
+
+      - name: Build
+        run: cmake --build build/${{ matrix.template }} --config Release
+
+      - name: Verify Output
+        shell: pwsh
+        run: |
+          if (!(Test-Path "build\${{ matrix.template }}\out\${{ matrix.artifact }}")) { exit 1 }
+          echo "${{ matrix.artifact }} exists"
+
+  # ==========================================================================
+  # macOS - the other templates (see windows-templates)
+  # ==========================================================================
+  macos-templates:
+    name: macOS (${{ matrix.template }})
+    needs: parse-commands
+    if: needs.parse-commands.outputs.should_run == 'true'
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - template: TemplateProjectWebView
+            artifact: TemplateProjectWebView.app
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.parse-commands.outputs.pr_sha || github.sha }}
+          submodules: recursive
+
+      - name: Cache IPlug SDKs
+        id: cache-sdks
+        uses: actions/cache@v4
+        with:
+          path: |
+            modules/iPlug2/Dependencies/IPlug/VST3_SDK
+            modules/iPlug2/Dependencies/IPlug/CLAP_SDK
+            modules/iPlug2/Dependencies/IPlug/CLAP_HELPERS
+          key: iplug-sdks-${{ hashFiles('modules/iPlug2/Dependencies/IPlug/download-iplug-sdks.sh') }}
+
+      - name: Get SDKs
+        if: steps.cache-sdks.outputs.cache-hit != 'true'
+        run: |
+          cd modules/iPlug2/Dependencies/IPlug
+          ./download-iplug-sdks.sh
+
+      - name: CMake Configure
+        run: cmake -S ${{ matrix.template }} -B build/${{ matrix.template }} -G Xcode -DIPLUG_DEPLOY_PLUGINS=OFF
+
+      - name: Build
+        run: cmake --build build/${{ matrix.template }} --config Release
+
+      # Where under out/ depends on the target type: the app goes in out/Release, an extension in out
+      - name: Verify Output
+        run: |
+          FOUND=$(find build/${{ matrix.template }}/out -maxdepth 2 -name "${{ matrix.artifact }}" | head -1)
+          test -n "$FOUND"
+          echo "$FOUND exists"
+
+  # ==========================================================================
+  # Linux - TemplateProjectWebView (WebKitGTK)
+  # ==========================================================================
+  linux-webview:
+    name: Linux (TemplateProjectWebView)
+    needs: parse-commands
+    if: needs.parse-commands.outputs.should_run == 'true'
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.parse-commands.outputs.pr_sha || github.sha }}
+          submodules: recursive
+
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build \
+            pkg-config \
+            libgtk-3-dev \
+            libwebkit2gtk-4.1-dev \
+            libfreetype-dev \
+            libfontconfig-dev \
+            libasound2-dev \
+            libjack-jackd2-dev \
+            libpulse-dev \
+            libgl-dev \
+            libx11-dev \
+            libx11-xcb-dev \
+            libxcb1-dev \
+            libxi-dev \
+            libxext-dev \
+            libxrender-dev \
+            libxrandr-dev \
+            libxfixes-dev \
+            libxcursor-dev
+
+      - name: Cache IPlug SDKs
+        id: cache-sdks
+        uses: actions/cache@v4
+        with:
+          path: |
+            modules/iPlug2/Dependencies/IPlug/VST3_SDK
+            modules/iPlug2/Dependencies/IPlug/CLAP_SDK
+            modules/iPlug2/Dependencies/IPlug/CLAP_HELPERS
+          key: iplug-sdks-${{ hashFiles('modules/iPlug2/Dependencies/IPlug/download-iplug-sdks.sh') }}
+
+      - name: Get SDKs
+        if: steps.cache-sdks.outputs.cache-hit != 'true'
+        run: |
+          cd modules/iPlug2/Dependencies/IPlug
+          ./download-iplug-sdks.sh
+
+      - name: CMake Configure
+        run: cmake -S TemplateProjectWebView -B build/TemplateProjectWebView -G Ninja -DCMAKE_BUILD_TYPE=Release -DIPLUG_DEPLOY_PLUGINS=OFF
+
+      - name: Build
+        run: cmake --build build/TemplateProjectWebView
+
+      - name: Verify Binaries
+        run: |
+          test -x build/TemplateProjectWebView/out/TemplateProjectWebView
+          test -f build/TemplateProjectWebView/out/TemplateProjectWebView.vst3/Contents/$(uname -m)-linux/TemplateProjectWebView.so
+          test -f build/TemplateProjectWebView/out/TemplateProjectWebView.clap
+          echo "All binaries exist"
 
   # ==========================================================================
   # Linux - Ninja Generator (Default)
@@ -309,7 +484,7 @@ jobs:
           if-no-files-found: warn
 
   # ==========================================================================
-  # Windows - Visual Studio 2022 ARM64EC - Optional: /ci arm64ec
+  # Windows - Visual Studio ARM64EC - Optional: /ci arm64ec
   # ==========================================================================
   windows-arm64ec:
     name: Windows (ARM64EC)
@@ -341,24 +516,24 @@ jobs:
           ./download-iplug-sdks.sh
 
       - name: CMake Configure
-        run: cmake --preset=windows-vs2022-arm64ec
+        run: cmake --preset=windows-arm64ec
 
       - name: Build
-        run: cmake --build --preset=windows-vs2022-arm64ec
+        run: cmake --build --preset=windows-arm64ec
 
       - name: Verify Bundles
         shell: pwsh
         run: |
-          if (!(Test-Path "build\windows-vs2022-arm64ec\out\${{env.PROJECT_NAME}}.exe")) { exit 1 }
-          if (!(Test-Path "build\windows-vs2022-arm64ec\out\${{env.PROJECT_NAME}}.vst3")) { exit 1 }
-          if (!(Test-Path "build\windows-vs2022-arm64ec\out\${{env.PROJECT_NAME}}.clap")) { exit 1 }
+          if (!(Test-Path "build\windows-arm64ec\out\${{env.PROJECT_NAME}}.exe")) { exit 1 }
+          if (!(Test-Path "build\windows-arm64ec\out\${{env.PROJECT_NAME}}.vst3")) { exit 1 }
+          if (!(Test-Path "build\windows-arm64ec\out\${{env.PROJECT_NAME}}.clap")) { exit 1 }
           echo "All bundles exist"
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: windows-arm64ec-artifacts
-          path: build/windows-vs2022-arm64ec/out/
+          path: build/windows-arm64ec/out/
           if-no-files-found: warn
 
   # ==========================================================================
@@ -743,17 +918,17 @@ jobs:
 
       - name: CMake Configure
         run: |
-          cmake --preset=windows-vs2022 `
+          cmake --preset=windows `
             -DIGRAPHICS_BACKEND=${{ matrix.backend }} `
             -DIGRAPHICS_RENDERER=${{ matrix.renderer }}
 
       - name: Build
-        run: cmake --build build/windows-vs2022 --config Release --target ${{env.PROJECT_NAME}}-app
+        run: cmake --build build/windows --config Release --target ${{env.PROJECT_NAME}}-app
 
       - name: Verify App
         shell: pwsh
         run: |
-          if (!(Test-Path "build\windows-vs2022\out\${{env.PROJECT_NAME}}.exe")) { exit 1 }
+          if (!(Test-Path "build\windows\out\${{env.PROJECT_NAME}}.exe")) { exit 1 }
           echo "${{ matrix.backend }}/${{ matrix.renderer }} build successful"
 
   # ==========================================================================
@@ -861,6 +1036,21 @@ jobs:
           test -f build/web/out/${{env.PROJECT_NAME}}/scripts/${{env.PROJECT_NAME}}-processor.js
           test -f build/web/out/${{env.PROJECT_NAME}}/styles/style.css
           echo "WASM distribution verified"
+
+      # The web preset builds the project the root CMakeLists.txt adds, so configure the
+      # WebView template directly, with the same toolchain as the preset
+      - name: Build TemplateProjectWebView WASM
+        run: |
+          cmake -S TemplateProjectWebView -B build/web-TemplateProjectWebView -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE=$EMSDK/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake
+          cmake --build build/web-TemplateProjectWebView --target TemplateProjectWebView-wasm-dist
+          OUT=build/web-TemplateProjectWebView/out/TemplateProjectWebView
+          test -f $OUT/index.html
+          test -f $OUT/scripts/TemplateProjectWebView-dsp.js
+          test -f $OUT/scripts/TemplateProjectWebView-bundle.js
+          test -f $OUT/scripts/TemplateProjectWebView-processor.js
+          echo "TemplateProjectWebView WASM distribution verified"
 
       - name: Upload WASM Artifact
         uses: actions/upload-artifact@v4

@@ -1,11 +1,13 @@
 # AGENTS.md
 
-## iPlug2OOS "Out of Source"
+## iPlug2Templates
 
 This repo keeps plugin projects separate from the iPlug2 framework. Structure:
 
 - @modules/iPlug2 - Framework as git submodule
-- TemplateProject - Base template for new plugins
+- TemplateProject - Base template for new plugins (IGraphics UI)
+- TemplateProjectWebView - Plugin template with a WebView UI (HTML/CSS/JS)
+
 - duplicate.py - Script to create new projects by duplicating a template
 
 ## Workflow
@@ -15,6 +17,21 @@ To create a new plugin, duplicate @TemplateProject using the `new-plugin` skill 
 ```bash
 ./duplicate.py TemplateProject [PluginName] [ManufacturerName]
 ```
+
+Substitute another template for `TemplateProject` to start from a WebView UI or a REAPER
+extension. Run `./duplicate.py` with no arguments to be prompted instead.
+
+All projects build with CMake (see the `build-cmake` skill); there are no checked-in Xcode or
+Visual Studio projects.
+
+Pass a fourth argument to create the project outside this repo; the iPlug2 path in its
+`CMakeLists.txt` is rewritten to suit. By default nothing outside the new
+project is modified — pass `--rewrite-root` to also repoint this repo's `bump_version.py`,
+`CMakeLists.txt`, `.vscode/` and `.github/` at it, which is what you want when the repo is
+becoming your plugin's repo rather than gaining another project alongside the templates.
+`--rewrite-root` only applies to the plugin templates: the root's workflows and
+`bump_version.py` run a project's `scripts/makedist-*`, which the REAPER extension templates
+don't have.
 
 After duplication, optionally commit:
 ```bash

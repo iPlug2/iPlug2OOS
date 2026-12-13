@@ -1,28 +1,39 @@
-[![Build Wasm](https://github.com/iPlug2/iPlug2OOS/actions/workflows/build-wasm.yml/badge.svg)](https://github.com/iPlug2/iPlug2OOS/actions/workflows/build-wasm.yml)
+# iPlug2Templates
 
-This repo contains an "out of source" iPlug2 template project, which is desirable when you need to keep all your project dependencies synchronised with version control and build it using CI/CD in the cloud. It set up for "containerized development" using [VSCode](https://code.visualstudio.com/docs/devcontainers/containers) and [github codespaces](https://github.com/features/codespaces).
+[![Build Wasm](https://github.com/iPlug2/iPlug2Templates/actions/workflows/build-wasm.yml/badge.svg)](https://github.com/iPlug2/iPlug2Templates/actions/workflows/build-wasm.yml)
 
-Instead of using the common-mac.xcconfig and common-win.xcconfig in the iPlug2 folder, it uses copies of them at the top level of the iPlug2OOS repo. This means the iPlug2 submodule itself does not have to be modified.
+Templates for starting [iPlug2](https://github.com/iPlug2/iPlug2) projects. The framework is a git submodule at `modules/iPlug2`, kept separate from your project ("out of source"), so its version is pinned in version control, the projects build in CI/CD in the cloud, and the framework itself never has to be modified. The repo is set up for "containerized development" using [VSCode](https://code.visualstudio.com/docs/devcontainers/containers) and [github codespaces](https://github.com/features/codespaces). It can be the basis for a "monorepo" to hold multiple plugin projects.
+
+## Templates
+
+| Template | What it is |
+| --- | --- |
+| `TemplateProject` | Audio plug-in (VST3, CLAP, AU, AAX, standalone app, Web) with an IGraphics UI |
+| `TemplateProjectWebView` | Audio plug-in with a WebView UI (HTML/CSS/JS) |
+
+Create a project by duplicating one:
+
+```bash
+./duplicate.py TemplateProject MyPlugin MyCompany
+```
+
+Run `./duplicate.py` with no arguments to be prompted instead. Pass a folder as a fourth argument to create the project outside this repo, and `--rewrite-root` to point this repo's `CMakeLists.txt`, `bump_version.py`, `.vscode/` and `.github/` at the new project when the repo is becoming your plug-in's repo. That works for the plug-in templates; the REAPER extension templates have no release scripts for the repo's workflows to run.
+
+All projects build with CMake only, using the presets in `CMakePresets.json` (see the `build-cmake` skill); there are no checked-in Xcode or Visual Studio projects. To work in an IDE, generate one with the Xcode or Visual Studio generator, or open the repo in VS Code with CMake Tools.
 
 https://github.com/iPlug2/iPlug2/wiki/Out-of-source-builds
 
-The iPlug2 submodule lives at `modules/iPlug2`. If you cloned the repo before it moved there from `iPlug2/`, run this after pulling:
-
-```bash
-git submodule sync && git submodule update --init
-```
-
-You can then delete the old top-level `iPlug2/` folder.
+## Containerized development
 
 Containerized development is documented [here](https://docs.google.com/document/d/e/2PACX-1vT6lYZ3vtYKWAty2g6DL994IO0_pfyGctDdKfPxF6MZwOgFWENfLuVtBW9J0-KzLsfPSKKN055UnAmj/pub)
 
 ## CMake
 
-The template can also be built with CMake on macOS, Windows, Linux and the web, using the presets in `CMakePresets.json` (`cmake --list-presets`).
+The projects build on macOS, iOS, Windows, Linux and the web, using the presets in `CMakePresets.json` (`cmake --list-presets`). The root `CMakeLists.txt` decides which project the presets build.
 
 ### Linux
 
-Linux builds (standalone app, VST3 and CLAP) are CMake-only. On Ubuntu/Debian:
+Linux builds (standalone app, VST3 and CLAP) are CMake-only. The REAPER extension templates don't build on Linux. On Ubuntu/Debian:
 
 ```bash
 sudo apt-get install -y \
@@ -31,7 +42,7 @@ sudo apt-get install -y \
   libx11-dev libx11-xcb-dev libxcb1-dev libxi-dev libxext-dev libxrender-dev \
   libxrandr-dev libxfixes-dev libxcursor-dev \
   libgl-dev libgtk-3-dev \
-  libasound2-dev libjack-jackd2-dev libpulse-dev
+  libasound2-dev libjack-jackd2-dev libpulse-dev libwebkit2gtk-4.1-dev
 
 (cd modules/iPlug2/Dependencies/IPlug && ./download-iplug-sdks.sh)
 
@@ -41,4 +52,4 @@ cmake --build --preset linux-ninja
 
 Binaries are written to `build/linux-ninja/out/`; the VST3 and CLAP are symlinked into `~/.vst3` and `~/.clap` (disable with `-DIPLUG_DEPLOY_PLUGINS=OFF`). CMake 3.25 or later is required.
 
-`TemplateProject/scripts/makedist-linux.sh` builds a release and packages it as a `.tar.gz` in `TemplateProject/build-linux/out/`; the Release Native workflow runs it and attaches the archive to the GitHub release.
+Each plug-in template's `scripts/makedist-linux.sh` builds a release and packages it as a `.tar.gz` in its `build-linux/out/`; the Release Native workflow runs the one for the project the repo releases (`TemplateProject` until `duplicate.py --rewrite-root` repoints it) and attaches the archive to the GitHub release.

@@ -23,10 +23,10 @@ BUILD_DIR=build-linux
 PLUGIN_NAME=TemplateProject
 ARCH=$(uname -m)
 
-DEMO=0
+DEMO=OFF
 DEMO_ARG=full
 if [ "${1:-full}" == "demo" ]; then
-  DEMO=1
+  DEMO=ON
   DEMO_ARG=demo
 fi
 
@@ -43,7 +43,7 @@ fi
 
 cmake -S . -B $BUILD_DIR -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_CXX_FLAGS="-DDEMO_VERSION=$DEMO" \
+  -DDEMO_VERSION=$DEMO \
   -DIPLUG_DEPLOY_PLUGINS=OFF
 
 cmake --build $BUILD_DIR

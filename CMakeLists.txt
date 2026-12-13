@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(iPlug2OOS)
+project(iPlug2Templates)
 
 # iPlug2 framework location. Default to the in-tree submodule, but allow an
 # external canonical checkout via `-DIPLUG2_DIR=/path` or the IPLUG2_DIR
@@ -11,3 +11,4 @@ include(${IPLUG2_DIR}/iPlug2.cmake)
 find_package(iPlug2 REQUIRED)
 
 add_subdirectory(TemplateProject)
+# add_subdirectory(TemplateProjectWebView)
