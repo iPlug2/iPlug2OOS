@@ -156,16 +156,33 @@ async function screenshotPlugin(browser, distDir, config) {
     page.on('pageerror', (err) => console.warn(`  page error: ${err.message}`));
     await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
 
+    // An IGraphics UI draws into the canvas of an <iplug-<project>> element. A WebView UI has
+    // no such element: its HTML is put into #webviewRoot, and #loading is hidden once it's in.
     const tag = `iplug-${PROJECT_NAME.toLowerCase()}`;
-    // The page stretches the plug-in to fill the window: pin it to its default size instead
-    await page.addStyleTag({
-      content: `${tag} { width: ${config.width}px !important; height: ${config.height}px !important; }`,
-    });
-    await page.waitForFunction((t) => document.querySelector(t)?._uiReady === true, tag, { timeout: 60000 });
+    await page.waitForSelector(`${tag}, #webviewRoot`, { state: 'attached', timeout: 60000 });
+    const isWebView = (await page.locator(tag).count()) === 0;
+    let target;
+
+    if (isWebView) {
+      // The page sizes the UI to the plug-in's default size, less the host controls bar
+      await page.waitForFunction(
+        () => document.querySelector('#loading')?.classList.contains('hidden') &&
+          document.querySelector('#webviewRoot')?.childElementCount > 0,
+        null, { timeout: 60000 });
+      target = page.locator('#webviewRoot');
+    } else {
+      // The page stretches the plug-in to fill the window: pin it to its default size instead
+      await page.addStyleTag({
+        content: `${tag} { width: ${config.width}px !important; height: ${config.height}px !important; }`,
+      });
+      await page.waitForFunction((t) => document.querySelector(t)?._uiReady === true, tag, { timeout: 60000 });
+      target = page.locator(`${tag} canvas`);
+    }
+
     // Let the UI draw a few frames (raise screenshotDelayMs for UIs that animate in)
     await page.waitForTimeout(config.screenshotDelayMs);
 
-    return await page.locator(`${tag} canvas`).screenshot({ type: 'png' });
+    return await target.screenshot({ type: 'png' });
   } finally {
     await context.close();
     server.close();

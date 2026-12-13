@@ -252,6 +252,23 @@ def prompt_yes_no(question, default=False):
 
   return answer[0].lower() == "y"
 
+def root_project():
+  """The project this repo's own files (bump_version.py, CMakeLists.txt, .github/, .vscode/) build
+  and release: PluginTemplateIGraphics until --rewrite-root repoints them. bump_version.py names it."""
+  try:
+    with open(os.path.join(scriptpath, "bump_version.py"), encoding="utf-8") as f:
+      match = re.search(r'^PROJECT_ROOT = "([^"]+)"', f.read(), re.M)
+      if match:
+        return match.group(1)
+  except OSError:
+    pass
+
+  return "PluginTemplateIGraphics"
+
+def can_release(projectpath):
+  "whether a project has the scripts/makedist-* scripts that the root's workflows and bump_version.py run"
+  return os.path.isfile(os.path.join(projectpath, "scripts", "makedist-mac.sh"))
+
 def fix_cmake_iplug2_dir(outputpath, iplug2folder):
   """Point the duplicated CMakeLists.txt at iPlug2. Its default is ../modules/iPlug2, which is
   only true for a project sitting in this repo, so an out-of-source duplicate needs rewriting."""
@@ -358,11 +375,21 @@ def main():
 
   # Rewriting this repo's own files is destructive and usually unwanted, so it is opt-in.
   rewriteroot = args.rewriteroot
+  rootproject = root_project()
+
+  # The root's workflows and bump_version.py run the project's scripts/makedist-* and version
+  # scripts, which the REAPER extension templates don't have.
+  if rewriteroot is not False and not can_release(os.path.join(scriptpath, inputprojectname)):
+    if rewriteroot:
+      print("\nwarning: " + inputprojectname + " has no scripts/makedist-* scripts, which this repo's")
+      print("workflows and bump_version.py run, so they can't be pointed at " + outputprojectname + ".")
+      print("Leaving them pointing at " + rootproject + ".")
+    rewriteroot = False
 
   if rewriteroot is None:
     if interactive:
-      print("\nThe repo's own bump_version.py, CMakeLists.txt, .vscode/ and .github/ still refer")
-      print("to " + inputprojectname + ". They can be repointed at " + outputprojectname + ", which is what you want if")
+      print("\nThe repo's own bump_version.py, CMakeLists.txt, .vscode/ and .github/ build and release")
+      print(rootproject + ". They can be repointed at " + outputprojectname + ", which is what you want if")
       print("this repo is becoming your plugin's repo, and not what you want if you are just")
       print("adding another project alongside the templates.")
       rewriteroot = prompt_yes_no("Repoint them at " + outputprojectname + "?", False)
@@ -381,17 +408,17 @@ def main():
 
   if rewriteroot:
     #replace project name in root, but not in the docs describing the templates
-    for dir in dirwalk(scriptpath, inputprojectname, outputprojectname, "AcmeInc", manufacturer, ROOT_FILTERED_FILE_NAMES):
+    for dir in dirwalk(scriptpath, rootproject, outputprojectname, "AcmeInc", manufacturer, ROOT_FILTERED_FILE_NAMES):
       pass
 
     #replace project name in github
     if os.path.isdir(scriptpath + "/.github/workflows"):
-      for dir in dirwalk(scriptpath + "/.github/workflows", inputprojectname, outputprojectname, "AcmeInc", manufacturer):
+      for dir in dirwalk(scriptpath + "/.github/workflows", rootproject, outputprojectname, "AcmeInc", manufacturer):
         pass
 
     #replace project name in vscode
     if os.path.isdir(scriptpath + "/.vscode"):
-      for dir in dirwalk(scriptpath + "/.vscode", inputprojectname, outputprojectname, "AcmeInc", manufacturer):
+      for dir in dirwalk(scriptpath + "/.vscode", rootproject, outputprojectname, "AcmeInc", manufacturer):
         pass
   else:
     print("\nleaving this repo's root files alone (pass --rewrite-root to change that)")

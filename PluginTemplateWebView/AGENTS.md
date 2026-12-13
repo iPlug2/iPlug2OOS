@@ -1,4 +1,4 @@
-# CLAUDE.md
+# PluginTemplateWebView
 
 iPlug2 plugin/app project with a **WebView UI** — the editor is authored in HTML/CSS/JS under `resources/web/`, not in IGraphics/C++.
 
@@ -84,4 +84,5 @@ The common mistake mirrors the IGraphics one: wiring UI→host (`SPVFUI`) but fo
 - `config.h` — plugin metadata, channel I/O, size constraints, format-specific IDs (`PLUG_UNIQUE_ID`, `PLUG_MFR_ID`, `AAX_TYPE_IDS`, etc.).
 - `CMakeLists.txt` — the build. `WEB_RESOURCES` lists the files copied into the bundle (and watched for the WASM/JIT preview); `UI WEBVIEW` selects the webview editor delegate.
 - `resources/` — Info.plists, icons, and the `web/` UI tree.
-- `installer/`, `manual/` — packaging and docs tooling.
+- `scripts/makedist-*` — Release builds with CMake, packaged into `build-mac/`, `build-win/`, `build-linux/` and `build-web-wasm/`. `installer/`, `manual/` — installer and manual sources.
+- `config/PluginTemplateWebView-web.json` — text for the Wasm build's social media card.

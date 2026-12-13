@@ -292,6 +292,128 @@ jobs:
           echo "${{ matrix.artifact }} exists"
 
   # ==========================================================================
+  # macOS - the other templates (see windows-templates)
+  # ==========================================================================
+  macos-templates:
+    name: macOS (${{ matrix.template }})
+    needs: parse-commands
+    if: needs.parse-commands.outputs.should_run == 'true'
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - template: PluginTemplateWebView
+            artifact: PluginTemplateWebView.app
+          - template: ReaperExtTemplateIGraphics
+            artifact: reaper_ReaperExtTemplateIGraphics.dylib
+          - template: ReaperExtTemplateWebView
+            artifact: reaper_ReaperExtTemplateWebView.dylib
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.parse-commands.outputs.pr_sha || github.sha }}
+          submodules: recursive
+
+      - name: Cache IPlug SDKs
+        id: cache-sdks
+        uses: actions/cache@v4
+        with:
+          path: |
+            modules/iPlug2/Dependencies/IPlug/VST3_SDK
+            modules/iPlug2/Dependencies/IPlug/CLAP_SDK
+            modules/iPlug2/Dependencies/IPlug/CLAP_HELPERS
+          key: iplug-sdks-${{ hashFiles('modules/iPlug2/Dependencies/IPlug/download-iplug-sdks.sh') }}
+
+      - name: Get SDKs
+        if: steps.cache-sdks.outputs.cache-hit != 'true'
+        run: |
+          cd modules/iPlug2/Dependencies/IPlug
+          ./download-iplug-sdks.sh
+
+      - name: CMake Configure
+        run: cmake -S ${{ matrix.template }} -B build/${{ matrix.template }} -G Xcode -DIPLUG_DEPLOY_PLUGINS=OFF
+
+      - name: Build
+        run: cmake --build build/${{ matrix.template }} --config Release
+
+      # Where under out/ depends on the target type: the app goes in out/Release, an extension in out
+      - name: Verify Output
+        run: |
+          FOUND=$(find build/${{ matrix.template }}/out -maxdepth 2 -name "${{ matrix.artifact }}" | head -1)
+          test -n "$FOUND"
+          echo "$FOUND exists"
+
+  # ==========================================================================
+  # Linux - PluginTemplateWebView (WebKitGTK)
+  # ==========================================================================
+  linux-webview:
+    name: Linux (PluginTemplateWebView)
+    needs: parse-commands
+    if: needs.parse-commands.outputs.should_run == 'true'
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.parse-commands.outputs.pr_sha || github.sha }}
+          submodules: recursive
+
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build \
+            pkg-config \
+            libgtk-3-dev \
+            libwebkit2gtk-4.1-dev \
+            libfreetype-dev \
+            libfontconfig-dev \
+            libasound2-dev \
+            libjack-jackd2-dev \
+            libpulse-dev \
+            libgl-dev \
+            libx11-dev \
+            libx11-xcb-dev \
+            libxcb1-dev \
+            libxi-dev \
+            libxext-dev \
+            libxrender-dev \
+            libxrandr-dev \
+            libxfixes-dev \
+            libxcursor-dev
+
+      - name: Cache IPlug SDKs
+        id: cache-sdks
+        uses: actions/cache@v4
+        with:
+          path: |
+            modules/iPlug2/Dependencies/IPlug/VST3_SDK
+            modules/iPlug2/Dependencies/IPlug/CLAP_SDK
+            modules/iPlug2/Dependencies/IPlug/CLAP_HELPERS
+          key: iplug-sdks-${{ hashFiles('modules/iPlug2/Dependencies/IPlug/download-iplug-sdks.sh') }}
+
+      - name: Get SDKs
+        if: steps.cache-sdks.outputs.cache-hit != 'true'
+        run: |
+          cd modules/iPlug2/Dependencies/IPlug
+          ./download-iplug-sdks.sh
+
+      - name: CMake Configure
+        run: cmake -S PluginTemplateWebView -B build/PluginTemplateWebView -G Ninja -DCMAKE_BUILD_TYPE=Release -DIPLUG_DEPLOY_PLUGINS=OFF
+
+      - name: Build
+        run: cmake --build build/PluginTemplateWebView
+
+      - name: Verify Binaries
+        run: |
+          test -x build/PluginTemplateWebView/out/PluginTemplateWebView
+          test -f build/PluginTemplateWebView/out/PluginTemplateWebView.vst3/Contents/$(uname -m)-linux/PluginTemplateWebView.so
+          test -f build/PluginTemplateWebView/out/PluginTemplateWebView.clap
+          echo "All binaries exist"
+
+  # ==========================================================================
   # Linux - Ninja Generator (Default)
   # ==========================================================================
   linux-ninja:
@@ -920,6 +1042,21 @@ jobs:
           test -f build/web/out/${{env.PROJECT_NAME}}/scripts/${{env.PROJECT_NAME}}-processor.js
           test -f build/web/out/${{env.PROJECT_NAME}}/styles/style.css
           echo "WASM distribution verified"
+
+      # The web preset builds the project the root CMakeLists.txt adds, so configure the
+      # WebView template directly, with the same toolchain as the preset
+      - name: Build PluginTemplateWebView WASM
+        run: |
+          cmake -S PluginTemplateWebView -B build/web-PluginTemplateWebView -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE=$EMSDK/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake
+          cmake --build build/web-PluginTemplateWebView --target PluginTemplateWebView-wasm-dist
+          OUT=build/web-PluginTemplateWebView/out/PluginTemplateWebView
+          test -f $OUT/index.html
+          test -f $OUT/scripts/PluginTemplateWebView-dsp.js
+          test -f $OUT/scripts/PluginTemplateWebView-bundle.js
+          test -f $OUT/scripts/PluginTemplateWebView-processor.js
+          echo "PluginTemplateWebView WASM distribution verified"
 
       - name: Upload WASM Artifact
         uses: actions/upload-artifact@v4

@@ -1,4 +1,4 @@
-# CLAUDE.md
+# ReaperExtTemplateIGraphics
 
 A **REAPER extension** with an **IGraphics UI**. This is not an audio plugin: it loads into REAPER
 itself, calls the REAPER API, and puts up a dockable window drawn with IGraphics controls. For a

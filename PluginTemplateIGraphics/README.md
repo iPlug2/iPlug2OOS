@@ -1,6 +1,17 @@
 # PluginTemplateIGraphics readme
 
-iPlug2 template project with an IGraphics UI. It builds with CMake only; see the `build-cmake` skill, or `../README.md`.
+An iPlug2 **audio plug-in** (VST3, CLAP, AU, AAX, standalone app and Web) with an **IGraphics UI**, drawn in C++ in `PluginTemplateIGraphics.cpp`. For an HTML/CSS/JS UI, start from `../PluginTemplateWebView` instead.
+
+## Building
+
+Build with CMake, from this folder:
+
+```bash
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+```
+
+or from the repo root with the presets in `CMakePresets.json` (`cmake --list-presets`), which build the project the root `CMakeLists.txt` adds. Use `-G Xcode` or a Visual Studio generator to get an IDE project. `IPLUG_DEPLOY_PLUGINS` defaults to `ON`, so the plug-ins are copied to the system plug-in folders; pass `-DIPLUG_DEPLOY_PLUGINS=OFF` to stop that. See the `build-cmake` skill for more.
 
 ## Distribution builds
 

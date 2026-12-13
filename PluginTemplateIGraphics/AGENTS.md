@@ -1,8 +1,14 @@
-# CLAUDE.md
+# PluginTemplateIGraphics
 
 iPlug2 plugin project. This document describes choices in this project's structure that are not obvious from the iPlug2 framework docs.
 
 > This file is duplicated by `../duplicate.py` along with the rest of the project, and the project-name string-rewrite pass runs over it — so `PluginTemplateIGraphics.cpp` etc. resolve to the new project's filenames after duplication.
+
+## Distributed plugins
+
+iPlug2 can split a plugin into separate DSP and UI builds, so that it can run across process or sandbox boundaries, e.g. the DSP in an AudioWorklet in the Wasm target. Typically this is only used in Wasm builds. Code that belongs to the UI build is guarded with `IPLUG_EDITOR`, and code that belongs to the DSP build with `IPLUG_DSP`; the build system includes the IGraphics code only in the UI build.
+
+Keep code and includes correctly guarded even if you only ship native plugins: the Wasm build is what hot-reloading tools use, and an unguarded IGraphics call or DSP member breaks it.
 
 ## UI: responsive IGraphics layout
 

@@ -19,7 +19,7 @@ Create a project by duplicating one:
 ./duplicate.py PluginTemplateIGraphics MyPlugin MyCompany
 ```
 
-Run `./duplicate.py` with no arguments to be prompted instead. Pass a folder as a fourth argument to create the project outside this repo, and `--rewrite-root` to point this repo's `CMakeLists.txt`, `bump_version.py`, `.vscode/` and `.github/` at the new project when the repo is becoming your plug-in's repo.
+Run `./duplicate.py` with no arguments to be prompted instead. Pass a folder as a fourth argument to create the project outside this repo, and `--rewrite-root` to point this repo's `CMakeLists.txt`, `bump_version.py`, `.vscode/` and `.github/` at the new project when the repo is becoming your plug-in's repo. That works for the plug-in templates; the REAPER extension templates have no release scripts for the repo's workflows to run.
 
 All projects build with CMake only, using the presets in `CMakePresets.json` (see the `build-cmake` skill); there are no checked-in Xcode or Visual Studio projects. To work in an IDE, generate one with the Xcode or Visual Studio generator, or open the repo in VS Code with CMake Tools.
 
@@ -35,7 +35,7 @@ The projects build on macOS, iOS, Windows, Linux and the web, using the presets 
 
 ### Linux
 
-Linux builds (standalone app, VST3 and CLAP) are CMake-only. On Ubuntu/Debian:
+Linux builds (standalone app, VST3 and CLAP) are CMake-only. The REAPER extension templates don't build on Linux. On Ubuntu/Debian:
 
 ```bash
 sudo apt-get install -y \
@@ -52,6 +52,8 @@ cmake --preset linux-ninja
 cmake --build --preset linux-ninja
 ```
 
+A WebView project (`PluginTemplateWebView`) also needs `libwebkit2gtk-4.1-dev`.
+
 Binaries are written to `build/linux-ninja/out/`; the VST3 and CLAP are symlinked into `~/.vst3` and `~/.clap` (disable with `-DIPLUG_DEPLOY_PLUGINS=OFF`). CMake 3.25 or later is required.
 
-`PluginTemplateIGraphics/scripts/makedist-linux.sh` builds a release and packages it as a `.tar.gz` in `PluginTemplateIGraphics/build-linux/out/`; the Release Native workflow runs it and attaches the archive to the GitHub release.
+Each plug-in template's `scripts/makedist-linux.sh` builds a release and packages it as a `.tar.gz` in its `build-linux/out/`; the Release Native workflow runs the one for the project the repo releases (`PluginTemplateIGraphics` until `duplicate.py --rewrite-root` repoints it) and attaches the archive to the GitHub release.

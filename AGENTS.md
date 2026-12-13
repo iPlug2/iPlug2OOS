@@ -30,6 +30,9 @@ Pass a fourth argument to create the project outside this repo; the iPlug2 path 
 project is modified — pass `--rewrite-root` to also repoint this repo's `bump_version.py`,
 `CMakeLists.txt`, `.vscode/` and `.github/` at it, which is what you want when the repo is
 becoming your plugin's repo rather than gaining another project alongside the templates.
+`--rewrite-root` only applies to the plugin templates: the root's workflows and
+`bump_version.py` run a project's `scripts/makedist-*`, which the REAPER extension templates
+don't have.
 
 After duplication, optionally commit:
 ```bash

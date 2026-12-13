@@ -31,7 +31,8 @@ Use this skill when the user wants to create a new plugin project in this out-of
 
    This touches only the new project. Add `--rewrite-root` to also repoint the repo's
    `bump_version.py`, `CMakeLists.txt`, `.vscode/` and `.github/` at it — appropriate when
-   this repo is becoming the plugin's own repo. Add a fourth positional argument to create
+   this repo is becoming the plugin's own repo (plugin templates only; it's skipped with a
+   warning for the REAPER extension templates). Add a fourth positional argument to create
    the project outside this repo.
 
 4. **Offer config.h customization:**

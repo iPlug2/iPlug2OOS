@@ -1,4 +1,4 @@
-# CLAUDE.md
+# ReaperExtTemplateWebView
 
 A **REAPER extension** with a **WebView UI**. This is not an audio plugin: it loads into REAPER
 itself, calls the REAPER API, and puts up a dockable window whose UI is authored in HTML/CSS/JS

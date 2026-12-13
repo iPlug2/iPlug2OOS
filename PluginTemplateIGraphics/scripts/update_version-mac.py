@@ -52,6 +52,25 @@ def main():
     with open(plistpath, 'wb') as f2:
       plistlib.dump(vst3, f2)
 
+# CLAP
+
+  plistpath = projectpath + "/resources/" + config['BUNDLE_NAME'] + "-CLAP-Info.plist"
+  with open(plistpath, 'rb') as f:
+    clap = plistlib.load(f)
+    clap['CFBundleExecutable'] = config['BUNDLE_NAME']
+    clap['CFBundleGetInfoString'] = CFBundleGetInfoString
+    clap['CFBundleIdentifier'] = config['BUNDLE_DOMAIN'] + "." + config['BUNDLE_MFR'] + ".clap." + config['BUNDLE_NAME'] + ""
+    clap['CFBundleName'] = config['BUNDLE_NAME']
+    clap['CFBundleVersion'] = CFBundleVersion
+    clap['CFBundleShortVersionString'] = CFBundleVersion
+    clap['LSMinimumSystemVersion'] = LSMinimumSystemVersion
+    clap['CFBundlePackageType'] = CFBundlePackageType
+    clap['CFBundleSignature'] = config['PLUG_UNIQUE_ID']
+    clap['CSResourcesFileMapped'] = CSResourcesFileMapped
+
+    with open(plistpath, 'wb') as f2:
+      plistlib.dump(clap, f2)
+
 # VST2
 
   plistpath = projectpath + "/resources/" + config['BUNDLE_NAME'] + "-VST2-Info.plist"
