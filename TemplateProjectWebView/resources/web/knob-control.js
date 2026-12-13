@@ -188,8 +188,30 @@ class KnobControl extends HTMLElement {
       document.body.style.cursor = 'none';
     };
     
+    // A wheel has no press/release, so treat a burst of wheel events as one gesture: begin on
+    // the first event and end once the wheel has been idle for WHEEL_GESTURE_MS. Hosts then
+    // record (and undo) a scroll as a single automation edit, like a drag.
+    const WHEEL_GESTURE_MS = 250;
+    let wheelGestureTimer = null;
+
     const onWheel = (e) => {
       e.preventDefault();
+
+      if (wheelGestureTimer === null) {
+        if (typeof window['BPCFUI'] === 'function') {
+          window['BPCFUI'](this.paramId);
+        }
+      } else {
+        clearTimeout(wheelGestureTimer);
+      }
+
+      wheelGestureTimer = setTimeout(() => {
+        wheelGestureTimer = null;
+        if (typeof window['EPCFUI'] === 'function') {
+          window['EPCFUI'](this.paramId);
+        }
+      }, WHEEL_GESTURE_MS);
+
       const delta = e.deltaY < 0 ? 1 : -1;
       const valueChange = delta * (this.maxValue - this.minValue) / 100;
       const value = Math.min(Math.max(currentValue + valueChange, this.minValue), this.maxValue);
