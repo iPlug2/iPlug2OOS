@@ -14,7 +14,7 @@ if(APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
 endif()
 
 if(NOT DEFINED IPLUG2_DIR)
-  set(IPLUG2_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../iPlug2" CACHE PATH "iPlug2 root directory")
+  set(IPLUG2_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../modules/iPlug2" CACHE PATH "iPlug2 root directory")
 endif()
 
 # Include iPlug2 CMake configuration

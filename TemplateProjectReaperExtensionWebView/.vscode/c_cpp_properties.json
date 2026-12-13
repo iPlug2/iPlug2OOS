@@ -2,9 +2,9 @@
     "env": {
         "commonIncludePaths": [
             "${workspaceFolder}/**",
-            "${workspaceFolder}/../iPlug2/WDL/**",
-            "${workspaceFolder}/../iPlug2/IPlug/**",
-            "${workspaceFolder}/../iPlug2/Dependencies/IPlug/REAPER_SDK/**"
+            "${workspaceFolder}/../modules/iPlug2/WDL/**",
+            "${workspaceFolder}/../modules/iPlug2/IPlug/**",
+            "${workspaceFolder}/../modules/iPlug2/Dependencies/IPlug/REAPER_SDK/**"
         ],
         "commonDefs": [
             "REAPER_EXT_API",

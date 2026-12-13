@@ -47,9 +47,9 @@ FILTERED_FILE_NAMES = [".DS_Store", "duplicate.py"]
 # additionally skipped when rewriting the repo root: these describe the templates, which still
 # exist after duplicating. Rewriting them renames the templates the docs are talking about, and
 # a substring match turns e.g. TemplateProjectWebView into MyPluginWebView.
-ROOT_FILTERED_FILE_NAMES = FILTERED_FILE_NAMES + ["CLAUDE.md", "README.md"]
+ROOT_FILTERED_FILE_NAMES = FILTERED_FILE_NAMES + ["AGENTS.md", "CLAUDE.md", "README.md"]
 # the iPlug2 root as spelled in a template's CMakeLists.txt, relative to the project dir
-CMAKE_IPLUG2_DIR = "${CMAKE_CURRENT_SOURCE_DIR}/../iPlug2"
+CMAKE_IPLUG2_DIR = "${CMAKE_CURRENT_SOURCE_DIR}/../modules/iPlug2"
 # files that we don't want to duplicate
 DONT_COPY = (".vs", "*.exe", "*.dmg", "*.pkg", "*.mpkg", "*.svn", "*.ncb", "*.suo", "*sdf", "ipch", "*.layout", "*.depend", ".DS_Store", "xcuserdata", "*.aps")
 
@@ -265,10 +265,10 @@ def find_iplug2_root(inputprojectname):
     oldroot = parse_xcconfig(xcconfigpath)["IPLUG2_ROOT"]
     return oldroot, os.path.abspath(os.path.join(scriptpath, inputprojectname, "config", oldroot))
 
-  return "", os.path.join(scriptpath, "iPlug2")
+  return "", os.path.join(scriptpath, "modules", "iPlug2")
 
 def fix_cmake_iplug2_dir(outputpath, iplug2folder):
-  """Point the duplicated CMakeLists.txt at iPlug2. Its default is a sibling ../iPlug2, which is
+  """Point the duplicated CMakeLists.txt at iPlug2. Its default is ../modules/iPlug2, which is
   only true for a project sitting in this repo, so an out-of-source duplicate needs rewriting.
   The xcconfig equivalent is handled by the oldroot/newroot pass in dirwalk()."""
   cmakelists = os.path.join(outputpath, "CMakeLists.txt")
