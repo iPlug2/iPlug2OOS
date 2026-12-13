@@ -10,7 +10,7 @@ Use this skill when the user wants to build their plugin project.
 ## Workflow
 
 1. **Identify the project:**
-   - If not specified, look for `.xcworkspace` files in the repo root (excluding PluginTemplate)
+   - If not specified, look for `.xcworkspace` files in the repo root (excluding PluginTemplateIGraphics)
    - Ask user to choose if multiple projects exist
 
 2. **Build using the appropriate method below**

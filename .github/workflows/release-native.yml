@@ -7,7 +7,7 @@ on:
       - "v*"
 
 env:
-  PROJECT_NAME: PluginTemplate
+  PROJECT_NAME: PluginTemplateIGraphics
 
 jobs:
   create_release:

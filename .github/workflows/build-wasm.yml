@@ -13,7 +13,7 @@ on:
         default: makefile
 
 env:
-  PROJECT_NAME: PluginTemplate
+  PROJECT_NAME: PluginTemplateIGraphics
 
 jobs:
   build-makefile:

@@ -7,7 +7,7 @@ import os, sys, shutil, subprocess, glob, fileinput, string
 import semver
 
 IPLUG2_ROOT = "modules/iPlug2"
-PROJECT_ROOT = "PluginTemplate"
+PROJECT_ROOT = "PluginTemplateIGraphics"
 PROJECT_SCRIPTS = PROJECT_ROOT + "/scripts"
 
 def replacestrs(filename, s, r):

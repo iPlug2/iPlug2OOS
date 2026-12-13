@@ -10,7 +10,7 @@ under `resources/web/`.
 
 ## How this differs from a plugin project
 
-Coming from `../PluginTemplate` or `../PluginTemplateWebView`, most of the plugin scaffolding is
+Coming from `../PluginTemplateIGraphics` or `../PluginTemplateWebView`, most of the plugin scaffolding is
 simply absent, and it is worth knowing what is gone before looking for it:
 
 - **No `iplug::Plugin`.** The class derives from `ReaperExtBase`, via

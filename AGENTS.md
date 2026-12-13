@@ -5,21 +5,21 @@
 This repo keeps plugin projects separate from the iPlug2 framework. Structure:
 
 - @modules/iPlug2 - Framework as git submodule
-- PluginTemplate - Base template for new plugins (IGraphics UI)
+- PluginTemplateIGraphics - Base template for new plugins (IGraphics UI)
 - PluginTemplateWebView - Plugin template with a WebView UI (HTML/CSS/JS), CMake only
-- ReaperExtTemplate - REAPER extension (not a plugin) with an IGraphics UI, CMake only, macOS/Windows
+- ReaperExtTemplateIGraphics - REAPER extension (not a plugin) with an IGraphics UI, CMake only, macOS/Windows
 - ReaperExtTemplateWebView - REAPER extension (not a plugin) with a WebView UI, CMake only, macOS/Windows
 - duplicate.py - Script to create new projects by duplicating a template
 
 ## Workflow
 
-To create a new plugin, duplicate @PluginTemplate using the `new-plugin` skill or:
+To create a new plugin, duplicate @PluginTemplateIGraphics using the `new-plugin` skill or:
 
 ```bash
-./duplicate.py PluginTemplate [PluginName] [ManufacturerName]
+./duplicate.py PluginTemplateIGraphics [PluginName] [ManufacturerName]
 ```
 
-Substitute another template for `PluginTemplate` to start from a WebView UI or a REAPER
+Substitute another template for `PluginTemplateIGraphics` to start from a WebView UI or a REAPER
 extension. Run `./duplicate.py` with no arguments to be prompted instead.
 
 Pass a fourth argument to create the project outside this repo; the iPlug2 paths in its
@@ -31,7 +31,7 @@ becoming your plugin's repo rather than gaining another project alongside the te
 After duplication, optionally commit:
 ```bash
 git add [PluginName]/* .vscode/* .github/* bump_version.py
-git commit -m "created [PluginName] based on PluginTemplate"
+git commit -m "created [PluginName] based on PluginTemplateIGraphics"
 ```
 
 ## Additional Context

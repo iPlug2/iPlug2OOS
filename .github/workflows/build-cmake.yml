@@ -49,7 +49,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PROJECT_NAME: PluginTemplate
+  PROJECT_NAME: PluginTemplateIGraphics
 
 jobs:
   # ============================================================================
@@ -251,8 +251,8 @@ jobs:
         include:
           - template: PluginTemplateWebView
             artifact: PluginTemplateWebView.exe
-          - template: ReaperExtTemplate
-            artifact: reaper_ReaperExtTemplate.dll
+          - template: ReaperExtTemplateIGraphics
+            artifact: reaper_ReaperExtTemplateIGraphics.dll
           - template: ReaperExtTemplateWebView
             artifact: reaper_ReaperExtTemplateWebView.dll
     steps:

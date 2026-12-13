@@ -7,7 +7,7 @@
             "command": "xcodebuild",
             "args": [
                 "-project",
-                "${workspaceFolder}/PluginTemplate/projects/PluginTemplate-macOS.xcodeproj",
+                "${workspaceFolder}/PluginTemplateIGraphics/projects/PluginTemplateIGraphics-macOS.xcodeproj",
                 "-target",
                 "APP",
                 "-configuration",
@@ -24,7 +24,7 @@
             "command": "xcodebuild",
             "args": [
                 "-project",
-                "${workspaceFolder}/PluginTemplate/projects/PluginTemplate-macOS.xcodeproj",
+                "${workspaceFolder}/PluginTemplateIGraphics/projects/PluginTemplateIGraphics-macOS.xcodeproj",
                 "-target",
                 "VST2",
                 "-configuration",
@@ -38,7 +38,7 @@
             "command": "xcodebuild",
             "args": [
                 "-project",
-                "${workspaceFolder}/PluginTemplate/projects/PluginTemplate-macOS.xcodeproj",
+                "${workspaceFolder}/PluginTemplateIGraphics/projects/PluginTemplateIGraphics-macOS.xcodeproj",
                 "-target",
                 "VST3",
                 "-configuration",
@@ -53,7 +53,7 @@
             "command": "xcodebuild",
             "args": [
                 "-project",
-                "${workspaceFolder}/PluginTemplate/projects/PluginTemplate-macOS.xcodeproj",
+                "${workspaceFolder}/PluginTemplateIGraphics/projects/PluginTemplateIGraphics-macOS.xcodeproj",
                 "-target",
                 "AU",
                 "-configuration",

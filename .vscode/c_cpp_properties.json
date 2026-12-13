@@ -1,8 +1,8 @@
 {
     "env": {
         "commonIncludePaths": [
-            "${workspaceFolder}/PluginTemplate/.",
-            "${workspaceFolder}/PluginTemplate/**",
+            "${workspaceFolder}/PluginTemplateIGraphics/.",
+            "${workspaceFolder}/PluginTemplateIGraphics/**",
             "${workspaceFolder}/modules/iPlug2/WDL/**",
             "${workspaceFolder}/modules/iPlug2/IPlug/**",
             "${workspaceFolder}/modules/iPlug2/IGraphics/**",
