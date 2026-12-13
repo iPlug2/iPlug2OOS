@@ -46,12 +46,17 @@ FILTERED_FILE_EXTENSIONS = [".ico",".icns", ".pdf", ".png", ".zip", ".exe", ".wa
 FILTERED_FILE_NAMES = [".DS_Store", "duplicate.py"]
 # additionally skipped when rewriting the repo root: these describe the templates, which still
 # exist after duplicating. Rewriting them renames the templates the docs are talking about.
-# The rewrite is a plain substring replace, so no template name may contain another: that is
-# why the IGraphics templates carry an IGraphics suffix rather than being the bare name.
+# The rewrite is a substring replace, so other projects whose names contain the one being
+# replaced (TemplateProjectWebView contains TemplateProject) are protected from it, see
+# protected_names().
 ROOT_FILTERED_FILE_NAMES = FILTERED_FILE_NAMES + ["AGENTS.md", "CLAUDE.md", "README.md"]
 # where iPlug2 lives, and how a template's CMakeLists.txt spells it, relative to the project dir
 IPLUG2_FOLDER = os.path.join(scriptpath, "modules", "iPlug2")
 CMAKE_IPLUG2_DIR = "${CMAKE_CURRENT_SOURCE_DIR}/../modules/iPlug2"
+# how a template's scripts spell it: the shell scripts run from the project dir, the python
+# scripts from scripts/
+SCRIPTS_IPLUG2_DIR_FROM_SCRIPTS = "../../modules/iPlug2"
+SCRIPTS_IPLUG2_DIR_FROM_PROJECT = "../modules/iPlug2"
 # files that we don't want to duplicate
 DONT_COPY = (".vs", "*.exe", "*.dmg", "*.pkg", "*.mpkg", "*.svn", "*.ncb", "*.suo", "*sdf", "ipch", "*.layout", "*.depend", ".DS_Store", "xcuserdata", "*.aps", "build", "build-*")
 
@@ -83,12 +88,17 @@ def checkdirname(name, searchproject):
   else:
     return False
 
-def replacestrs(filename, s, r):
+def replacestrs(filename, s, r, protected=()):
+  "replace s with r, leaving alone any of the protected strings that contain s"
   files = glob.glob(filename)
+  protected = [p for p in protected if s in p and p != s]
 
   for line in fileinput.input(files,inplace=1):
-    line.find(s)
+    for i, p in enumerate(protected):
+      line = line.replace(p, "\0PROTECTED" + str(i) + "\0")
     line = line.replace(s, r)
+    for i, p in enumerate(protected):
+      line = line.replace("\0PROTECTED" + str(i) + "\0", p)
     sys.stdout.write(line)
 
 def replacestrsChop(filename, s, r):
@@ -145,7 +155,7 @@ def fixreaperproject(filename, projectname, guid):
 
   return found
 
-def dirwalk(dir, searchproject, replaceproject, searchman, replaceman, filterednames=FILTERED_FILE_NAMES):
+def dirwalk(dir, searchproject, replaceproject, searchman, replaceman, filterednames=FILTERED_FILE_NAMES, protected=()):
   for f in os.listdir(dir):
     fullpath = os.path.join(dir, f)
 
@@ -155,21 +165,21 @@ def dirwalk(dir, searchproject, replaceproject, searchman, replaceman, filteredn
         fullpath = os.path.join(dir, replaceproject + "-macOS.xcodeproj")
 
         print("recursing in macOS xcode project directory: ")
-        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, filterednames):
+        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, filterednames, protected):
           yield x
       elif checkdirname(f, searchproject + "-iOS.xcodeproj"):
         os.rename(fullpath, os.path.join(dir, replaceproject + "-iOS.xcodeproj"))
         fullpath = os.path.join(dir, replaceproject + "-iOS.xcodeproj")
 
         print("recursing in iOS xcode project directory: ")
-        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, filterednames):
+        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, filterednames, protected):
           yield x
       elif checkdirname(f, searchproject + ".xcworkspace"):
         os.rename(fullpath, os.path.join(dir, replaceproject + ".xcworkspace"))
         fullpath = os.path.join(dir, replaceproject + ".xcworkspace")
 
         print("recursing in main xcode workspace directory: ")
-        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, filterednames):
+        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, filterednames, protected):
           yield x
       elif checkdirname(f, searchproject + "-iOS.appiconset"):
         os.rename(fullpath, os.path.join(dir, replaceproject + "-iOS.appiconset"))
@@ -181,11 +191,11 @@ def dirwalk(dir, searchproject, replaceproject, searchman, replaceman, filteredn
         fullpath = os.path.join(dir, replaceproject + "-macOS.appiconset")
 
         print("recursing in -macOS.appiconset directory: ")
-        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, filterednames):
+        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, filterednames, protected):
           yield x
       elif (f in SUBFOLDERS_TO_SEARCH):
         print('recursing in ' + f + ' directory: ')
-        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, filterednames):
+        for x in dirwalk(fullpath, searchproject, replaceproject, searchman, replaceman, filterednames, protected):
           yield x
 
     if os.path.isfile(fullpath):
@@ -196,10 +206,10 @@ def dirwalk(dir, searchproject, replaceproject, searchman, replaceman, filteredn
       if (not(extension in FILTERED_FILE_EXTENSIONS) and not(filename in filterednames)):
 
         print("Replacing project name strings in file " + filename)
-        replacestrs(fullpath, searchproject, replaceproject)
+        replacestrs(fullpath, searchproject, replaceproject, protected)
 
         print("Replacing captitalized project name strings in file " + filename)
-        replacestrs(fullpath, searchproject.upper(), replaceproject.upper())
+        replacestrs(fullpath, searchproject.upper(), replaceproject.upper(), [p.upper() for p in protected])
 
         print("Replacing manufacturer name strings in file " + filename)
         replacestrs(fullpath, searchman, replaceman)
@@ -268,6 +278,40 @@ def root_project():
 def can_release(projectpath):
   "whether a project has the scripts/makedist-* scripts that the root's workflows and bump_version.py run"
   return os.path.isfile(os.path.join(projectpath, "scripts", "makedist-mac.sh"))
+
+def protected_names(project):
+  "other projects in this repo whose names contain project, e.g. TemplateProjectWebView for TemplateProject"
+  return [p for p in find_projects() if p != project and project in p]
+
+def fix_scripts_iplug2_dir(outputpath, iplug2folder):
+  """Point the duplicated scripts/ at iPlug2. Like CMakeLists.txt, they assume the project sits
+  in this repo, so an out-of-source duplicate needs rewriting."""
+  scriptsdir = os.path.join(outputpath, "scripts")
+
+  if not os.path.isdir(scriptsdir):
+    return
+
+  fromscripts = os.path.relpath(iplug2folder, scriptsdir).replace(os.sep, "/")
+  fromproject = os.path.relpath(iplug2folder, outputpath).replace(os.sep, "/")
+  # ../modules/iPlug2 is the tail of ../../modules/iPlug2, so match it only on its own
+  fromprojectpattern = re.compile(r'(?<!\.\./)' + re.escape(SCRIPTS_IPLUG2_DIR_FROM_PROJECT))
+
+  for f in sorted(os.listdir(scriptsdir)):
+    fullpath = os.path.join(scriptsdir, f)
+
+    if not os.path.isfile(fullpath) or os.path.splitext(f)[1] in FILTERED_FILE_EXTENSIONS:
+      continue
+
+    with open(fullpath, encoding="utf-8", newline="") as fh:
+      text = fh.read()
+
+    newtext = text.replace(SCRIPTS_IPLUG2_DIR_FROM_SCRIPTS, fromscripts)
+    newtext = fromprojectpattern.sub(lambda m: fromproject, newtext)
+
+    if newtext != text:
+      print("Pointing scripts/" + f + " at iPlug2")
+      with open(fullpath, "w", encoding="utf-8", newline="") as fh:
+        fh.write(newtext)
 
 def fix_cmake_iplug2_dir(outputpath, iplug2folder):
   """Point the duplicated CMakeLists.txt at iPlug2. Its default is ../modules/iPlug2, which is
@@ -405,20 +449,24 @@ def main():
 
   if outofsource:
     fix_cmake_iplug2_dir(outputpath, IPLUG2_FOLDER)
+    fix_scripts_iplug2_dir(outputpath, IPLUG2_FOLDER)
 
   if rewriteroot:
+    # leave references to the other templates alone, e.g. TemplateProjectWebView's CI jobs
+    protected = protected_names(rootproject)
+
     #replace project name in root, but not in the docs describing the templates
-    for dir in dirwalk(scriptpath, rootproject, outputprojectname, "AcmeInc", manufacturer, ROOT_FILTERED_FILE_NAMES):
+    for dir in dirwalk(scriptpath, rootproject, outputprojectname, "AcmeInc", manufacturer, ROOT_FILTERED_FILE_NAMES, protected):
       pass
 
     #replace project name in github
     if os.path.isdir(scriptpath + "/.github/workflows"):
-      for dir in dirwalk(scriptpath + "/.github/workflows", rootproject, outputprojectname, "AcmeInc", manufacturer):
+      for dir in dirwalk(scriptpath + "/.github/workflows", rootproject, outputprojectname, "AcmeInc", manufacturer, FILTERED_FILE_NAMES, protected):
         pass
 
     #replace project name in vscode
     if os.path.isdir(scriptpath + "/.vscode"):
-      for dir in dirwalk(scriptpath + "/.vscode", rootproject, outputprojectname, "AcmeInc", manufacturer):
+      for dir in dirwalk(scriptpath + "/.vscode", rootproject, outputprojectname, "AcmeInc", manufacturer, FILTERED_FILE_NAMES, protected):
         pass
   else:
     print("\nleaving this repo's root files alone (pass --rewrite-root to change that)")
