@@ -5,20 +5,20 @@
 This repo keeps plugin projects separate from the iPlug2 framework. Structure:
 
 - @modules/iPlug2 - Framework as git submodule
-- TemplateProject - Base template for new plugins (IGraphics UI)
-- TemplateProjectWebView - Plugin template with a WebView UI (HTML/CSS/JS), CMake only
-- TemplateProjectReaperExtensionWebView - REAPER extension (not a plugin) with a WebView UI, CMake only, macOS/Windows
+- PluginTemplate - Base template for new plugins (IGraphics UI)
+- PluginTemplateWebView - Plugin template with a WebView UI (HTML/CSS/JS), CMake only
+- ReaperExtTemplateWebView - REAPER extension (not a plugin) with a WebView UI, CMake only, macOS/Windows
 - duplicate.py - Script to create new projects by duplicating a template
 
 ## Workflow
 
-To create a new plugin, duplicate @TemplateProject using the `new-plugin` skill or:
+To create a new plugin, duplicate @PluginTemplate using the `new-plugin` skill or:
 
 ```bash
-./duplicate.py TemplateProject [PluginName] [ManufacturerName]
+./duplicate.py PluginTemplate [PluginName] [ManufacturerName]
 ```
 
-Substitute another template for `TemplateProject` to start from a WebView UI or a REAPER
+Substitute another template for `PluginTemplate` to start from a WebView UI or a REAPER
 extension. Run `./duplicate.py` with no arguments to be prompted instead.
 
 Pass a fourth argument to create the project outside this repo; the iPlug2 paths in its
@@ -30,7 +30,7 @@ becoming your plugin's repo rather than gaining another project alongside the te
 After duplication, optionally commit:
 ```bash
 git add [PluginName]/* .vscode/* .github/* bump_version.py
-git commit -m "created [PluginName] based on TemplateProject"
+git commit -m "created [PluginName] based on PluginTemplate"
 ```
 
 ## Additional Context

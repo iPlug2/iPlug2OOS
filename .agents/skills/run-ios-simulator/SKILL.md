@@ -64,19 +64,19 @@ Use this skill when the user wants to run an iPlug2 iOS project in the iOS Simul
 
 ## Example
 
-For TemplateProject on iPhone 17 Pro:
+For PluginTemplate on iPhone 17 Pro:
 ```bash
 # Get the UDID for iPhone 17 Pro
 UDID=$(xcrun simctl list devices available -j | jq -r '.devices[] | .[] | select(.name=="iPhone 17 Pro") | .udid')
 
 # Build
-xcodebuild -workspace TemplateProject/TemplateProject.xcworkspace \
+xcodebuild -workspace PluginTemplate/PluginTemplate.xcworkspace \
   -scheme "iOS-APP with AUv3" -configuration Debug \
   -destination "platform=iOS Simulator,id=$UDID" build
 
 # Install and run using UDID
 open -a Simulator
 xcrun simctl boot $UDID 2>/dev/null || true
-xcrun simctl install $UDID ~/Library/Developer/Xcode/DerivedData/TemplateProject-*/Build/Products/Debug-iphonesimulator/TemplateProject.app
-xcrun simctl launch $UDID com.AcmeInc.TemplateProject
+xcrun simctl install $UDID ~/Library/Developer/Xcode/DerivedData/PluginTemplate-*/Build/Products/Debug-iphonesimulator/PluginTemplate.app
+xcrun simctl launch $UDID com.AcmeInc.PluginTemplate
 ```

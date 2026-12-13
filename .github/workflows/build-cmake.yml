@@ -49,7 +49,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PROJECT_NAME: TemplateProject
+  PROJECT_NAME: PluginTemplate
 
 jobs:
   # ============================================================================
@@ -249,10 +249,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - template: TemplateProjectWebView
-            artifact: TemplateProjectWebView.exe
-          - template: TemplateProjectReaperExtensionWebView
-            artifact: reaper_TemplateProjectReaperExtensionWebView.dll
+          - template: PluginTemplateWebView
+            artifact: PluginTemplateWebView.exe
+          - template: ReaperExtTemplateWebView
+            artifact: reaper_ReaperExtTemplateWebView.dll
     steps:
       - name: Checkout
         uses: actions/checkout@v4

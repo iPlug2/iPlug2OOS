@@ -22,9 +22,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [TemplateProject]
+        project: [PluginTemplate]
         # Add more projects here:
-        # project: [TemplateProject, VisageTemplate]
+        # project: [PluginTemplate, VisageTemplate]
 
     steps:
     - name: Check out repository
@@ -122,9 +122,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [TemplateProject]
+        project: [PluginTemplate]
         # Add more projects here:
-        # project: [TemplateProject, VisageTemplate]
+        # project: [PluginTemplate, VisageTemplate]
 
     steps:
       - name: Download artifact

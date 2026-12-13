@@ -24,7 +24,7 @@ project is built (`add_subdirectory`). To build a project it doesn't reference,
 configure that directory directly with an explicit generator, e.g.:
 
 ```bash
-cmake -S TemplateProjectWebView -B build/webview -G "Visual Studio 17 2022" -A x64
+cmake -S PluginTemplateWebView -B build/webview -G "Visual Studio 17 2022" -A x64
 cmake --build build/webview --config Release
 ```
 

@@ -1,6 +1,6 @@
 ---
 name: new-plugin
-description: Create a new iPlug2 plugin project by duplicating TemplateProject in the iPlug2OOS repository
+description: Create a new iPlug2 plugin project by duplicating PluginTemplate in the iPlug2OOS repository
 ---
 
 # Create New Plugin (iPlug2OOS)
@@ -14,15 +14,15 @@ Use this skill when the user wants to create a new plugin project in this out-of
    - **Manufacturer name** (required): No spaces
 
 2. **Check for existing projects:**
-   - If other project folders exist besides TemplateProject, ask if user wants to continue with existing work or create new
+   - If other project folders exist besides PluginTemplate, ask if user wants to continue with existing work or create new
 
 3. **Choose a template and run the duplicate script:**
 
    | Template | Use for |
    |---|---|
-   | `TemplateProject` | A plugin with an IGraphics (C++) UI |
-   | `TemplateProjectWebView` | A plugin with a WebView (HTML/CSS/JS) UI |
-   | `TemplateProjectReaperExtensionWebView` | A REAPER extension with a WebView UI |
+   | `PluginTemplate` | A plugin with an IGraphics (C++) UI |
+   | `PluginTemplateWebView` | A plugin with a WebView (HTML/CSS/JS) UI |
+   | `ReaperExtTemplateWebView` | A REAPER extension with a WebView UI |
 
    ```bash
    ./duplicate.py [Template] [PluginName] [ManufacturerName]
@@ -55,7 +55,7 @@ Use this skill when the user wants to create a new plugin project in this out-of
 ## Example
 
 ```bash
-./duplicate.py TemplateProject MySynth MyBrand
+./duplicate.py PluginTemplate MySynth MyBrand
 ```
 
 Creates `MySynth/` with all project files configured and ready to build. Run `./duplicate.py`

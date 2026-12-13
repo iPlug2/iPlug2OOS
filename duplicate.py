@@ -46,7 +46,7 @@ FILTERED_FILE_EXTENSIONS = [".ico",".icns", ".pdf", ".png", ".zip", ".exe", ".wa
 FILTERED_FILE_NAMES = [".DS_Store", "duplicate.py"]
 # additionally skipped when rewriting the repo root: these describe the templates, which still
 # exist after duplicating. Rewriting them renames the templates the docs are talking about, and
-# a substring match turns e.g. TemplateProjectWebView into MyPluginWebView.
+# a substring match turns e.g. PluginTemplateWebView into MyPluginWebView.
 ROOT_FILTERED_FILE_NAMES = FILTERED_FILE_NAMES + ["AGENTS.md", "CLAUDE.md", "README.md"]
 # the iPlug2 root as spelled in a template's CMakeLists.txt, relative to the project dir
 CMAKE_IPLUG2_DIR = "${CMAKE_CURRENT_SOURCE_DIR}/../modules/iPlug2"
@@ -232,7 +232,7 @@ def find_projects():
 def default_project(projects):
   "a template makes a better default than whatever project happens to sort first"
   for p in projects:
-    if p.startswith("TemplateProject"):
+    if p.startswith("PluginTemplate"):
       return p
 
   return projects[0] if projects else ""
