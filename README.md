@@ -41,6 +41,20 @@ Containerized development is documented [here](https://docs.google.com/document/
 
 The projects build on macOS, iOS, Windows, Linux and the web, using the presets in `CMakePresets.json` (`cmake --list-presets`). The root `CMakeLists.txt` decides which project the presets build.
 
+### Local WebMCP previews
+
+With the Emscripten SDK active, build a separate preview for browser agents. Substitute the current root plugin name if you have changed it.
+
+```sh
+cmake --preset web -B build/webmcp -DIPLUG2_WASM_WEBMCP=ON
+cmake --build build/webmcp --target TemplateProject-wasm-dist
+python3 build/webmcp/out/TemplateProject/serve.py --port 8080
+```
+
+Open [the local preview](http://127.0.0.1:8080/) and discover the plugin's `get_status` tool. Start audio to enable parameter and state operations. See [iterate-wasm](.agents/skills/iterate-wasm/SKILL.md) for standalone WebView builds, incremental rebuilds and the browser fallback. Keep the option off for public distributions.
+
+To run the browser checks, serve the unmodified IGraphics and WebView templates with WebMCP enabled and a separate default IGraphics build with it disabled. With Playwright and a WebMCP-capable Chromium installed, pass the three server URLs in that order to `node Tests/webmcp.cjs`. Set `PLAYWRIGHT_CHANNEL=msedge` or `chrome` to use an installed browser.
+
 ### Linux
 
 Linux builds (standalone app, VST3 and CLAP) are CMake-only. The REAPER extension templates don't build on Linux. On Ubuntu/Debian:

@@ -104,6 +104,21 @@
 
     function OnControlChange(ctrlTag, value) {}
 
+    // The local WebMCP preview can expose a named action alongside the size buttons.
+    window.iPlugWebMCP?.registerAction({
+      id: 'reset-gain',
+      label: 'Reset gain to its default',
+      run() {
+        const info = window.parameters?.[0];
+        const normalized = info?.defaultNormalized ?? 1;
+        BPCFUI(0);
+        SPVFUI(0, normalized);
+        EPCFUI(0);
+        OnParamChange(0, normalized);
+        return { normalized };
+      }
+    });
+
     // Called by script.js for arbitrary messages from the plugin. The plugin
     // sends the parameter list as JSON once the web content has loaded.
     function OnMessage(msgTag, dataSize, data) {
@@ -133,9 +148,9 @@
 
     <div class="button-group">
       <span class="group-label">Editor size</span>
-      <button-control onclick="SAMFUI(kMsgTagButtonSmall)">Small</button-control>
-      <button-control onclick="SAMFUI(kMsgTagButtonMedium)">Medium</button-control>
-      <button-control onclick="SAMFUI(kMsgTagButtonLarge)">Large</button-control>
+      <button-control data-iplug-action="size-small" onclick="SAMFUI(kMsgTagButtonSmall)">Small</button-control>
+      <button-control data-iplug-action="size-medium" onclick="SAMFUI(kMsgTagButtonMedium)">Medium</button-control>
+      <button-control data-iplug-action="size-large" onclick="SAMFUI(kMsgTagButtonLarge)">Large</button-control>
     </div>
   </div>
 </body>
