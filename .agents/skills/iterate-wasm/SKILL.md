@@ -1,9 +1,18 @@
 ---
 name: iterate-wasm
-description: Build and preview an iPlug2 plugin in a browser using the CMake WebAssembly (WASM) target. Use for interactive UI edits, resize and control checks, or Web Audio tests.
+description: Build and preview an iPlug2 plugin in a browser using the CMake WebAssembly (WASM) target. Use for renaming TemplateProject before a first preview, interactive UI edits, resize and control checks, or Web Audio tests.
 ---
 
 # Iterate on an iPlug2 plugin in a browser
+
+## Rename the template when requested
+
+For a first-time project rename, follow the repository's `new-plugin` workflow. Skip this step for an existing plugin, a preview alone or a display-label edit. The script keeps the original template and redirects repository files to the new copy.
+
+1. Get the plugin name (a valid C++ identifier) and manufacturer (no spaces). Check that the destination is unused and the root CMake project still selects `TemplateProject`.
+2. From the repository root, check for `modules/iPlug2/Scripts/parse_config.py`. The duplicator imports it even when CMake uses an external framework. Initialize the submodule as described below if needed.
+3. Run `python3 duplicate.py TemplateProject EchoLab ExampleAudio` with the requested names. Review the generated plugin's `config.h`, including its IDs, and changes to root CMake, workflows and editor settings.
+4. Reconfigure with `cmake --preset web`. For this example build `EchoLab-wasm-dist` and serve `build/web/out/EchoLab/serve.py`. If a template preview is running, switch to the new distribution and verify the new name in the editor.
 
 ## Build the preview
 
