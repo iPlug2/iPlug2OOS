@@ -2,6 +2,20 @@ name: Build Wasm
 
 on:
   workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'TemplateProject/**'
+      - 'modules/iPlug2'
+      - '.github/workflows/build-wasm.yml'
+
+# Only one deploy to gh-pages at a time; a newer push supersedes a queued one
+concurrency:
+  group: wasm-pages
+  cancel-in-progress: true
+
+permissions:
+  contents: write
 
 env:
   PROJECT_NAME: TemplateProject
