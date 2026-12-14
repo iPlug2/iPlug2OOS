@@ -74,6 +74,10 @@ jobs:
           name: ${{env.PROJECT_NAME}}-wasm
           path: ${{env.PROJECT_NAME}}/build-web-wasm
 
+      # serve.py is a local test server (kept in the artifact above); the site doesn't need it
+      - name: Remove local-only files
+        run: rm -f ${{env.PROJECT_NAME}}/build-web-wasm/serve.py
+
       - name: Publish to pages
         uses: JamesIves/github-pages-deploy-action@v4
         with:
