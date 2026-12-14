@@ -2,6 +2,20 @@ name: Build Wasm
 
 on:
   workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'TemplateProject/**'
+      - 'modules/iPlug2'
+      - '.github/workflows/build-wasm.yml'
+
+# Only one deploy to gh-pages at a time; a newer push supersedes a queued one
+concurrency:
+  group: wasm-pages
+  cancel-in-progress: true
+
+permissions:
+  contents: write
 
 env:
   PROJECT_NAME: TemplateProject
@@ -59,6 +73,10 @@ jobs:
         with:
           name: ${{env.PROJECT_NAME}}-wasm
           path: ${{env.PROJECT_NAME}}/build-web-wasm
+
+      # serve.py is a local test server (kept in the artifact above); the site doesn't need it
+      - name: Remove local-only files
+        run: rm -f ${{env.PROJECT_NAME}}/build-web-wasm/serve.py
 
       - name: Publish to pages
         uses: JamesIves/github-pages-deploy-action@v4
